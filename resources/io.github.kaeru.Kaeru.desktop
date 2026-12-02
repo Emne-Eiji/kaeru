@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Kaeru
+GenericName=Keep Awake
+Comment=Keep your computer awake on request
+Comment[de]=Verhindert Standby auf Anfrage
+Exec=kaeru
+Icon=io.github.kaeru.Kaeru
+Terminal=false
+Categories=Utility;
+Keywords=keep awake;inhibit;sleep;screen;
+StartupWMClass=kaeru
+StartupNotify=true
+X-GNOME-UsesNotifications=true

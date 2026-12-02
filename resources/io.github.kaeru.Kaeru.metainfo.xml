@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kaeru AppStream metainfo — app repository metadata only (never fetched at runtime) -->
+<component type="desktop-application">
+  <id>io.github.kaeru.Kaeru</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Kaeru</name>
+  <summary>Keep your computer awake on request</summary>
+  <description>
+    <p>Kaeru asks your desktop to prevent automatic sleep and screen
+    blanking for 15 minutes, 30 minutes, 1 hour, 2 hours, or until you turn
+    it off. Choosing a new duration replaces the current request. It uses
+    the desktop's own mechanisms (xdg-desktop-portal Inhibit, with a
+    logind fallback) and never synthesizes input activity or modifies
+    global power settings.</p>
+    <p>Everything is local: no accounts, no cloud service and no telemetry.
+    A diagnostics page reports honestly what works on your system.</p>
+  </description>
+  <launchable type="desktop-id">io.github.kaeru.Kaeru.desktop</launchable>
+  <icon type="stock">io.github.kaeru.Kaeru</icon>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <provides>
+    <binary>kaeru</binary>
+    <modalias>d-bus:io.github.kaeru.Kaeru</modalias>
+  </provides>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <display_length compare="ge">720</display_length>
+  </recommends>
+  <requires>
+    <display_length compare="ge">600</display_length>
+  </requires>
+  <releases>
+    <release version="0.2.0" date="2026-11-16">
+      <description>
+        <p>Focused initial release: dependable Keep Awake with a single
+        replaceable request, reliable portal activation/release, corrected
+        frog icon rendering through the supplied PNG artwork, fixed
+        autostart flags and a simpler three-page GUI. Focus Timer, Work Log
+        and Reports are deferred.</p>
+      </description>
+    </release>
+    <release version="0.1.1" date="2026-11-15">
+      <description>
+        <p>First packaged development release.</p>
+      </description>
+    </release>
+  </releases>
+  <developer_name>Kaeru contributors</developer_name>
+  <url type="homepage">https://github.com/Emne-Eiji/kaeru</url>
+  <url type="bugtracker">https://github.com/Emne-Eiji/kaeru/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>
