@@ -3,10 +3,9 @@
 
 #include "platform/AutostartBackend.h"
 #include "platform/LockMonitor.h"
-#include "platform/LogindInhibitBackend.h"
-#include "platform/LogindPowerMonitor.h"
 #include "platform/Notifications.h"
-#include "platform/PortalInhibitBackend.h"
+#include "platform/Platform.h"
+#include "platform/PowerMonitor.h"
 #include "platform/ThemeWatcher.h"
 
 #include "WorkSessionManager.h"
@@ -33,7 +32,7 @@ Application::Application(bool backgroundMode, QObject* parent)
     QDir().mkpath(Paths::dataDir());
     QDir().mkpath(Paths::cacheDir());
 
-    // Initial 0.2.0 release: Keep Awake is the sole user-facing feature and
+    // 0.3.0: Keep Awake is the sole user-facing feature on Windows and
     // is always available (the GUI no longer exposes module switches). Focus
     // and Work Log are deferred: their core/source/tests and stored data stay
     // intact, but they are not started or recovered in this release.
@@ -120,13 +119,13 @@ Application::Application(bool backgroundMode, QObject* parent)
 
     // Platform monitors
     if (m_powerMonitor) {
-        connect(m_powerMonitor.get(), &LogindPowerMonitor::prepareForSleep, this, &Application::onPrepareForSleep);
+        connect(m_powerMonitor.get(), &PowerMonitor::prepareForSleep, this, &Application::onPrepareForSleep);
         m_capabilities.update(QStringLiteral("suspend-events"), {
             QStringLiteral("suspend-events"), QStringLiteral("Suspend/resume events"),
             m_powerMonitor->available() ? QStringLiteral("available") : QStringLiteral("unavailable"),
-            QStringLiteral("logind"), m_powerMonitor->available()
-                ? QStringLiteral("logind PrepareForSleep signal connected")
-                : QStringLiteral("logind unavailable — suspend boundary not detected") });
+            m_powerMonitor->sourceName(), m_powerMonitor->available()
+                ? QStringLiteral("suspend/resume boundary observed")
+                : QStringLiteral("no suspend signal source found — suspend boundary not detected") });
     }
     if (m_lockMonitor) {
         connect(m_lockMonitor.get(), &LockMonitor::lockStateChanged, this, &Application::onLockChanged);
@@ -141,13 +140,13 @@ Application::Application(bool backgroundMode, QObject* parent)
         m_capabilities.update(QStringLiteral("notifications"), {
             QStringLiteral("notifications"), QStringLiteral("Desktop notifications"),
             m_notifications->available() ? QStringLiteral("available") : QStringLiteral("unavailable"),
-            QStringLiteral("org.freedesktop.Notifications"),
-            m_notifications->available() ? QStringLiteral("ready") : QStringLiteral("notification daemon not found") });
+            m_notifications->sourceName(),
+            m_notifications->available() ? QStringLiteral("ready") : QStringLiteral("notification service not found") });
     }
     m_capabilities.update(QStringLiteral("idle-detection"), {
         QStringLiteral("idle-detection"), QStringLiteral("Idle detection (input activity)"),
         QStringLiteral("unavailable"), QString(),
-        QStringLiteral("not part of Kaeru 0.2.0; Keep Awake does not require it") });
+        QStringLiteral("not part of this release; Keep Awake does not require it") });
 
     // Timer completions are consumed by FocusController. Keep Awake expiry is
     // driven by the coordinator registry (wall-clock deadline), which emits
@@ -160,7 +159,7 @@ Application::Application(bool backgroundMode, QObject* parent)
 
 void Application::setupStorage()
 {
-    // Work Log is deferred in 0.2.0: do not open, migrate or otherwise touch
+    // Work Log is deferred in 0.3.0: do not open, migrate or otherwise touch
     // the preserved database. Diagnostics reports this honestly and the
     // feature can be re-enabled in a later release without data loss.
     if (!m_state.isModuleEnabled(Module::WorkLog)) {
@@ -205,39 +204,49 @@ void Application::setupStorage()
 
 void Application::setupBackends()
 {
-    m_portalBackend = std::make_unique<PortalInhibitBackend>(this);
-    m_logindBackend = std::make_unique<LogindInhibitBackend>(this);
-    m_powerMonitor = std::make_unique<LogindPowerMonitor>(this);
-    m_lockMonitor = std::make_unique<LockMonitor>(this);
-    m_notifications = std::make_unique<Notifications>(this);
-    m_autostart = std::make_unique<AutostartBackend>(this);
-    m_themeWatcher = std::make_unique<ThemeWatcher>(this);
+    // The factory selects the concrete platform adapters at configure time;
+    // this file contains no platform #ifdefs and no platform types.
+    PlatformServices services = createPlatformServices(this);
+    m_backends = std::move(services.inhibitionBackends);
+    m_powerMonitor = std::move(services.powerMonitor);
+    m_lockMonitor = std::move(services.lockMonitor);
+    m_notifications = std::move(services.notifications);
+    m_autostart = std::move(services.autostart);
+    m_themeWatcher = std::move(services.themeWatcher);
 
-    // Portal preferred (session-integrated), logind fallback for system sleep.
-    m_inhibition.addBackend(m_portalBackend.get(), 0);
-    m_inhibition.addBackend(m_logindBackend.get(), 1);
+    for (int i = 0; i < static_cast<int>(m_backends.size()); ++i)
+        m_inhibition.addBackend(m_backends[static_cast<size_t>(i)].get(), i);
     m_inhibition.setAppState(&m_state);
 
-    // Capability registry (honest reporting)
-    const Capabilities portalCaps = m_portalBackend->supportedCapabilities();
-    const Capabilities logindCaps = m_logindBackend->supportedCapabilities();
+    // Capability registry: report which backend actually covers each
+    // capability, in preference order, with its own honest detail text.
+    QString sleepSource;
+    QString sleepDetail;
+    QString idleSource;
+    QString idleDetail;
+    for (const auto& backend : m_backends) {
+        const Capabilities caps = backend->supportedCapabilities();
+        if (sleepSource.isEmpty() && caps.testFlag(Capability::SystemSleep)) {
+            sleepSource = backend->backendId();
+            sleepDetail = backend->availabilityDetail();
+        }
+        if (idleSource.isEmpty() && caps.testFlag(Capability::SessionIdle)) {
+            idleSource = backend->backendId();
+            idleDetail = backend->availabilityDetail();
+        }
+    }
     m_capabilities.update(QStringLiteral("system-sleep-inhibition"), {
         QStringLiteral("system-sleep-inhibition"), QStringLiteral("Prevent automatic system sleep"),
-        (portalCaps.testFlag(Capability::SystemSleep) || logindCaps.testFlag(Capability::SystemSleep))
-            ? QStringLiteral("available") : QStringLiteral("unavailable"),
-        portalCaps.testFlag(Capability::SystemSleep) ? QStringLiteral("portal (logind fallback)")
-                                                     : (logindCaps.testFlag(Capability::SystemSleep) ? QStringLiteral("logind") : QString()),
-        portalCaps.testFlag(Capability::SystemSleep)
-            ? m_portalBackend->availabilityDetail()
-            : (logindCaps.testFlag(Capability::SystemSleep) ? m_logindBackend->availabilityDetail()
-                                                            : QStringLiteral("no backend available")) });
+        sleepSource.isEmpty() ? QStringLiteral("unavailable") : QStringLiteral("available"),
+        sleepSource,
+        sleepSource.isEmpty() ? QStringLiteral("no backend available") : sleepDetail });
     m_capabilities.update(QStringLiteral("session-idle-inhibition"), {
         QStringLiteral("session-idle-inhibition"), QStringLiteral("Keep display awake (idle inhibition)"),
-        portalCaps.testFlag(Capability::SessionIdle) ? QStringLiteral("available") : QStringLiteral("unavailable"),
-        portalCaps.testFlag(Capability::SessionIdle) ? QStringLiteral("portal") : QString(),
-        portalCaps.testFlag(Capability::SessionIdle)
-            ? m_portalBackend->availabilityDetail()
-            : QStringLiteral("portal idle inhibition unavailable; logind cannot keep a display awake — not claimed") });
+        idleSource.isEmpty() ? QStringLiteral("unavailable") : QStringLiteral("available"),
+        idleSource,
+        idleSource.isEmpty()
+            ? QStringLiteral("no backend can keep a display awake — not claimed")
+            : idleDetail });
 }
 
 void Application::startTickTimer()
@@ -273,11 +282,14 @@ void Application::onPrepareForSleep(bool start)
     if (m_work && m_state.isModuleEnabled(Module::WorkLog))
         m_work->onSuspendBoundary(start);
     if (start) {
-        // Explicitly requested awake sessions may legally persist — the
-        // inhibitor fd stays owned by the kernel lock across suspend. Per
-        // spec we do NOT force-release on suspend; reevaluate on wake.
+        // Explicitly requested awake sessions keep their logical identity
+        // across suspend. Windows ends the OS power request during sleep, so
+        // the backend re-creates its handles on resume; the request itself is
+        // not force-released here.
     } else {
-        // Reevaluate awake deadlines after resume.
+        // Re-acquire platform holds that the OS dropped across suspend, then
+        // reevaluate awake deadlines against the wall clock.
+        m_inhibition.notifyResume();
         m_inhibition.tick(QDateTime::currentDateTimeUtc());
     }
 }

@@ -5,6 +5,7 @@
 #include "Paths.h"
 
 #include "app/ControlService.h"
+#include "platform/Platform.h"
 #include "platform/SingleInstance.h"
 #include "ui/MainWindow.h"
 
@@ -78,8 +79,8 @@ static int runCli(const CliInvocation& inv)
     if (inv.command == QStringLiteral("diagnostics"))
         return call(QStringLiteral("Diagnostics"));
     if (inv.command == QStringLiteral("open")) {
-        SingleInstance instance;
-        return instance.activateExisting() ? 0 : 3;
+        const auto instance = createSingleInstance();
+        return instance->activateExisting() ? 0 : 3;
     }
     if (inv.command == QStringLiteral("quit")) {
         // Quit returns void — use a raw message call, not QDBusReply<QString>.
@@ -150,10 +151,10 @@ int main(int argc, char* argv[])
 
     Application kaeruApp(inv.mode == CliInvocation::Mode::GuiBackground);
 
-    SingleInstance instance;
-    if (!instance.tryAcquire()) {
+    const auto instance = createSingleInstance();
+    if (!instance->tryAcquire()) {
         // Another instance owns the bus name: forward and exit (spec §7).
-        instance.activateExisting();
+        instance->activateExisting();
         return 0;
     }
 

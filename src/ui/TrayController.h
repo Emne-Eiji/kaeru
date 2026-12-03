@@ -5,12 +5,15 @@
 #pragma once
 #include "MainWindow.h"
 
+#include <QElapsedTimer>
+#include <QList>
 #include <QObject>
 #include <QPointer>
 #include <QSystemTrayIcon>
 #include <QWidget>
 
 class QAction;
+class QActionGroup;
 class QLabel;
 class QMenu;
 class QPushButton;
@@ -37,13 +40,18 @@ private slots:
 private:
     void createFallbackWindow();
     void updateFallback();
+    void maybeShowTrayHint();
     void showCustomDurationDialog();
 
     MainWindow* m_window = nullptr;
     QSystemTrayIcon* m_tray = nullptr;
     QMenu* m_menu = nullptr;
     QAction* m_statusAction = nullptr;
+    QAction* m_offAction = nullptr;
+    QActionGroup* m_durationGroup = nullptr;
+    QList<QAction*> m_durationActions;
     QTimer* m_refreshTimer = nullptr;
+    QElapsedTimer m_toggleClock;
     bool m_available = false;
     bool m_dbusMenuHost = false; // GNOME/KDE render exported DBusMenu labels
     int m_retries = 0;

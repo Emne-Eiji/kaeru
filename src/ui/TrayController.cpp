@@ -6,14 +6,13 @@
 #include "app/Application.h"
 #include "core/AwakeDuration.h"
 #include "core/TrayState.h"
+#include "platform/Notifications.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QApplication>
 #include <QBrush>
 #include <QColor>
-#include <QDBusConnection>
-#include <QDBusInterface>
-#include <QDBusReply>
 #include <QIcon>
 #include <QLabel>
 #include <QMenu>
@@ -23,18 +22,28 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#ifndef Q_OS_WIN
+#include <QDBusConnection>
+#include <QDBusInterface>
+#include <QDBusReply>
+#endif
+
 namespace kaeru {
 
 namespace {
 
-QString statusLabel(const TrayMenuState& state, bool exportedDbusMenu)
+QString statusLabel(const TrayMenuState& state, bool plainText)
 {
     // DBusMenu (GNOME/KDE appindicator) exports QAction::text() verbatim and
-    // cannot render rich text. Use plain, two-line text there and carry the
-    // ON/OFF color in the status icon. Qt-hosted menus get rich text: normal
-    // "Kaeru:", a green/red state word and a smaller gray detail line.
-    if (exportedDbusMenu)
+    // cannot render rich text. Windows native menus are plain text too, but
+    // they show a single line best. Qt-hosted Linux menus get rich text.
+    if (plainText) {
+#ifdef Q_OS_WIN
+        return state.statusLine + QStringLiteral(" — ") + state.detailLine;
+#else
         return state.statusLine + QStringLiteral("\n") + state.detailLine;
+#endif
+    }
 
     const bool dark = Theme::instance().isDark();
     const QString prefixColor = dark ? QStringLiteral("#e6e6e6") : QStringLiteral("#24292f");
@@ -90,6 +99,21 @@ TrayController::TrayController(MainWindow* window, QObject* parent)
     connect(window->app()->appState(), &AppState::changed, this, refresh);
     connect(&Theme::instance(), &Theme::changed, this, [this](bool) { refreshMenu(); });
 
+    // Windows delivers notifications through the tray icon (Shell_NotifyIcon
+    // balloon/toast). Linux delivers them through the desktop notification
+    // daemon, so notifyRequested is harmless there.
+    if (window->app()->notifications()) {
+        connect(window->app()->notifications(), &Notifications::notifyRequested,
+                this, [this](const QString& title, const QString& body,
+                             const QString& soundName) {
+                    Q_UNUSED(soundName)
+                    if (m_tray && m_available)
+                        m_tray->showMessage(title, body,
+                                            QSystemTrayIcon::Information, 8000);
+                });
+    }
+
+    m_toggleClock.start();
     m_refreshTimer = new QTimer(this);
     m_refreshTimer->setInterval(1000); // remaining time in the status detail
     connect(m_refreshTimer, &QTimer::timeout, this, [this] {
@@ -111,6 +135,7 @@ void TrayController::retryTray()
         return;
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         if (!m_tray) {
+#ifndef Q_OS_WIN
             QDBusInterface watcher(QStringLiteral("org.kde.StatusNotifierWatcher"),
                                    QStringLiteral("/StatusNotifierWatcher"),
                                    QStringLiteral("org.freedesktop.DBus.Properties"),
@@ -120,6 +145,7 @@ void TrayController::retryTray()
                 QStringLiteral("org.kde.StatusNotifierWatcher"),
                 QStringLiteral("IsStatusNotifierHostRegistered"));
             m_dbusMenuHost = host.isValid() && host.value().toBool();
+#endif
 
             m_tray = new QSystemTrayIcon(Icons::stateIcon(IconState::Inactive), this);
             m_tray->setToolTip(tr("Kaeru"));
@@ -131,6 +157,7 @@ void TrayController::retryTray()
         m_tray->show();
         m_available = true;
         updateIcon();
+        maybeShowTrayHint();
         if (m_fallback)
             m_fallback->hide(); // tray usable again
         return;
@@ -154,8 +181,12 @@ void TrayController::onTrayActivated(QSystemTrayIcon::ActivationReason reason)
 {
     switch (reason) {
     case QSystemTrayIcon::Trigger:
-        // Exactly one toggle per single left-click. DoubleClick is ignored
-        // below to prevent a second toggle from the follow-up event.
+        // Exactly one toggle per single left-click. Windows emits Trigger for
+        // both halves of a double-click, so a 250 ms debounce keeps the
+        // documented "left-click toggles" behaviour honest.
+        if (m_toggleClock.elapsed() < 250)
+            break;
+        m_toggleClock.restart();
         m_window->app()->toggleKeepAwake();
         break;
     case QSystemTrayIcon::Context:
@@ -177,6 +208,7 @@ void TrayController::rebuildMenu()
     if (!m_menu) {
         Application* app = m_window->app();
         m_menu = new QMenu(m_window);
+        m_menu->setToolTipsVisible(true);
 
         m_statusAction = m_menu->addAction(QString());
         m_statusAction->setCheckable(false);
@@ -185,13 +217,24 @@ void TrayController::rebuildMenu()
         connect(m_statusAction, &QAction::triggered, app, [app] {
             app->toggleKeepAwake();
         });
+
+        m_offAction = m_menu->addAction(tr("Turn Keep Awake off"));
+        connect(m_offAction, &QAction::triggered, app, [app] { app->awakeOff(); });
         m_menu->addSeparator();
 
-        auto* awakeMenu = m_menu->addMenu(tr("Kaeru"));
+        auto* awakeMenu = m_menu->addMenu(tr("Keep awake for"));
+        m_durationGroup = new QActionGroup(this);
+        m_durationGroup->setExclusive(true);
         const auto addDuration = [this, app, awakeMenu](const QString& label,
                                                         AwakeDuration::Kind kind) {
-            awakeMenu->addAction(label, app, [app, kind] {
-                app->selectAwakeDuration(AwakeDuration::standard(kind));
+            const AwakeDuration duration = AwakeDuration::standard(kind);
+            QAction* action = awakeMenu->addAction(label);
+            action->setCheckable(true);
+            action->setActionGroup(m_durationGroup);
+            action->setData(duration.token());
+            m_durationActions.append(action);
+            connect(action, &QAction::triggered, app, [app, duration] {
+                app->selectAwakeDuration(duration);
             });
         };
         addDuration(tr("15 minutes"), AwakeDuration::Kind::Minutes15);
@@ -200,7 +243,12 @@ void TrayController::rebuildMenu()
         addDuration(tr("2 hours"), AwakeDuration::Kind::Hours2);
         addDuration(tr("Indefinitely"), AwakeDuration::Kind::Indefinite);
         awakeMenu->addSeparator();
-        awakeMenu->addAction(tr("Custom…"), this, [this] {
+        QAction* custom = awakeMenu->addAction(tr("Custom…"));
+        custom->setCheckable(true);
+        custom->setActionGroup(m_durationGroup);
+        custom->setData(QStringLiteral("custom"));
+        m_durationActions.append(custom);
+        connect(custom, &QAction::triggered, this, [this] {
             // Defer so the platform menu closes before the modal dialog.
             QTimer::singleShot(0, this, [this] { showCustomDurationDialog(); });
         });
@@ -228,8 +276,29 @@ void TrayController::refreshMenu()
     Application* app = m_window->app();
     const EffectiveAwakeState state = app->awakeState();
     const TrayMenuState menuState = decideTrayMenuState(state.status, state.remainingMs);
-    m_statusAction->setText(statusLabel(menuState, m_dbusMenuHost));
+
+    bool plainText = m_dbusMenuHost;
+#ifdef Q_OS_WIN
+    plainText = true;
+#endif
+    m_statusAction->setText(statusLabel(menuState, plainText));
     m_statusAction->setIcon(statusDot(menuState));
+
+    if (m_offAction) {
+        m_offAction->setEnabled(state.status == EffectiveStatus::Active
+                                || state.status == EffectiveStatus::PartiallyActive
+                                || state.status == EffectiveStatus::Activating);
+    }
+
+    // Show which duration a single click will use (the status item toggles
+    // with the last selected choice). Custom durations select "Custom…".
+    const AwakeDuration last = app->lastAwakeDuration();
+    const QString lastToken = last.token();
+    for (QAction* action : m_durationActions) {
+        const QString token = action->data().toString();
+        action->setChecked(token == QStringLiteral("custom") ? last.isCustom()
+                                                             : token == lastToken);
+    }
 
     QString tooltip = menuState.statusLine + QStringLiteral(" · ") + menuState.detailLine;
     if (!state.errorDetail.isEmpty())
@@ -242,6 +311,32 @@ void TrayController::refreshMenu()
                                 + menuState.detailLine);
 }
 
+void TrayController::maybeShowTrayHint()
+{
+#ifdef Q_OS_WIN
+    // Windows 11 hides newly created notification-area icons in the overflow
+    // flyout. Tell the user once where the frog went; never nag again.
+    if (!m_tray || !m_available)
+        return;
+    Settings* settings = m_window->app()->settings();
+    if (settings->trayHintShown())
+        return;
+    settings->setTrayHintShown(true);
+    if (!settings->notificationsEnabled())
+        return;
+    // Defer until the tray icon has actually been added by the shell.
+    QTimer::singleShot(1500, this, [this] {
+        if (m_tray && m_available) {
+            m_tray->showMessage(
+                tr("Kaeru is running"),
+                tr("If you don't see the frog, open the taskbar's hidden icons "
+                   "(the ^ arrow) and drag Kaeru onto the taskbar."),
+                QSystemTrayIcon::Information, 12000);
+        }
+    });
+#endif
+}
+
 void TrayController::showCustomDurationDialog()
 {
     const AwakeDuration last = m_window->app()->lastAwakeDuration();
@@ -249,6 +344,7 @@ void TrayController::showCustomDurationDialog()
         last.isCustom() ? last.customMs : 90LL * 60 * 1000);
     if (dialog.exec() == QDialog::Accepted)
         m_window->app()->selectAwakeDuration(dialog.selection());
+    refreshMenu(); // cancelling must restore the previous radio choice
 }
 
 void TrayController::updateIcon()
@@ -281,6 +377,13 @@ void TrayController::updateIcon()
         tooltip += QStringLiteral(" · %1").arg(tp.detail);
     if (tp.error && !tp.detail.isEmpty())
         tooltip += QStringLiteral("\n%1").arg(tp.detail);
+
+#ifdef Q_OS_WIN
+    // Shell_NotifyIcon truncates tooltips at 128 characters (including the
+    // terminator). Keep the state word and cut the tail gracefully.
+    if (tooltip.size() > 120)
+        tooltip = tooltip.left(119) + QStringLiteral("…");
+#endif
 
     m_tray->setIcon(Icons::stateIcon(icon));
     m_tray->setToolTip(tooltip);
