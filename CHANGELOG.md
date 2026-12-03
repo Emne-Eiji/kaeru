@@ -2,6 +2,22 @@
 
 All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; versioning: SemVer.
 
+## [0.3.0] - 2026-12-03
+
+### Windows platform release
+- Native Windows x64 build (Windows 11 primary, Windows 10 21H2+ best effort) with the same Keep Awake model as Linux: documented `PowerCreateRequest`/`PowerSetRequest` requests, honest effective-capability reporting, and re-acquisition after resume. The Windows build requires Qt 6.5+ for `QStyleHints` colour-scheme tracking (ADR-009); the Linux build keeps the Qt 6.2 floor.
+- Platform adapters moved behind shared interfaces: Windows power requests, `WM_POWERBROADCAST` + `RegisterSuspendResumeNotification`, WTS session-lock observation, named-mutex single instance with a local-pipe JSON control transport, HKCU Run autostart with `StartupApproved` diagnostics/repair, tray notifications, and `QStyleHints` colour-scheme following.
+- `kaeru.exe` remains the GUI tray app; `kaeru-cli.exe` is a console companion that forwards the same commands and returns meaningful exit codes. Second `--background` launches exit silently; a plain second launch activates the running window.
+- Windows tray menu: plain-text status, left-click toggle with a 250 ms debounce, duration choices, Turn Keep Awake off, Open Kaeru, Settings, and Quit. A one-time hint explains the Windows 11 notification-area overflow.
+- Windows resources: multi-resolution frog `.ico`, `PerMonitorV2` manifest, version resource generated from `PROJECT_VERSION`, AUMID `io.github.kaeru.Kaeru`, and a DWM immersive dark title bar that also applies to dialogs.
+- Settings > Startup reflects the real HKCU Run entry, including stale paths and Windows-disabled startup entries, and offers an explicit repair action.
+- Packaging: portable ZIP staging with `windeployqt`, per-user Inno Setup script (no elevation, Start Menu AUMID shortcut, data preserved on uninstall), and SHA-256 sums. Code signing remains a release-pipeline step.
+
+### Known Windows limitations
+- Display-only mode is reported and implemented as system + display, because Windows cannot guarantee a display-only hold through the system sleep timeout.
+- Modern Standby may end a request while on battery; Diagnostics says so instead of hiding it.
+- Native WinRT toasts are not implemented in 0.3.0; notifications use tray balloons (the portable build has no Start Menu shortcut).
+
 ## [Unreleased]
 
 ### WP-08 — tray interaction and unified timer selection
