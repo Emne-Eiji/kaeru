@@ -19,6 +19,16 @@ public:
     virtual bool available() const = 0;
     virtual bool preparingForSleep() const = 0;
     virtual QString sourceName() const { return QString(); }
+    // Diagnostic status: available | unavailable | degraded. Adapters that
+    // have only a partial signal path should report degraded rather than
+    // claiming full support.
+    virtual QString availabilityStatus() const
+    {
+        return available() ? QStringLiteral("available") : QStringLiteral("unavailable");
+    }
+    // Additional platform-specific status for diagnostics. Empty means the
+    // adapter has no extra detail to report.
+    virtual QString detail() const { return QString(); }
 
 signals:
     // start=true: system is about to suspend; start=false: resumed.

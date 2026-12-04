@@ -22,7 +22,13 @@ public:
     {
         return QStringLiteral("Windows power broadcast (WM_POWERBROADCAST)");
     }
-    QString detail() const { return m_detail; }
+    QString availabilityStatus() const override
+    {
+        if (!m_hwnd)
+            return QStringLiteral("unavailable");
+        return m_notify ? QStringLiteral("available") : QStringLiteral("degraded");
+    }
+    QString detail() const override { return m_detail; }
 
 private:
     static LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);

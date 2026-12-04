@@ -61,13 +61,13 @@ ControlReply handleCommand(Application* app, MainWindow* window, const QString& 
     CommandRouter router(app);
     ControlReply reply;
 
-    const auto fromResult = [&reply](const CommandResult& result) {
+    const auto fromResult = [&reply](const CommandResult& result, bool preferData) {
         reply.ok = result.ok;
         reply.exitCode = result.exitCode;
-        reply.output = result.data.isEmpty()
-            ? result.message
-            : QString::fromUtf8(
-                  QJsonDocument::fromVariant(result.data).toJson(QJsonDocument::Compact));
+        reply.output = preferData && !result.data.isEmpty()
+            ? QString::fromUtf8(
+                  QJsonDocument::fromVariant(result.data).toJson(QJsonDocument::Compact))
+            : result.message;
         if (!reply.ok && reply.output.isEmpty())
             reply.output = QStringLiteral("ERROR: command failed");
     };
@@ -79,17 +79,19 @@ ControlReply handleCommand(Application* app, MainWindow* window, const QString& 
         return reply;
     }
     if (command == QStringLiteral("status")) {
-        fromResult(router.status(options.value(QStringLiteral("json")).toBool()));
+        const bool asJson = options.value(QStringLiteral("json")).toBool();
+        fromResult(router.status(asJson), asJson);
         return reply;
     }
     if (command == QStringLiteral("diagnostics")) {
-        fromResult(router.diagnostics(options.value(QStringLiteral("json")).toBool()));
+        const bool asJson = options.value(QStringLiteral("json")).toBool();
+        fromResult(router.diagnostics(asJson), asJson);
         return reply;
     }
     if (command == QStringLiteral("awake")) {
         const QString verb = operands.isEmpty() ? QString() : operands.first();
         if (verb == QStringLiteral("on")) {
-            fromResult(router.awakeOn(options));
+            fromResult(router.awakeOn(options), false);
             return reply;
         }
         if (verb == QStringLiteral("indefinite")) {
@@ -99,7 +101,7 @@ ControlReply handleCommand(Application* app, MainWindow* window, const QString& 
             return reply;
         }
         if (verb == QStringLiteral("off")) {
-            fromResult(router.awakeOff());
+            fromResult(router.awakeOff(), false);
             return reply;
         }
         reply.exitCode = 2;
