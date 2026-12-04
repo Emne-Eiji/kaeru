@@ -158,13 +158,22 @@ AboutPage::AboutPage(Application* app, QWidget* parent)
     // ---- Acknowledgements ----
     auto* credits = sectionCard(tr("Acknowledgements"));
     auto* creditLayout = qobject_cast<QVBoxLayout*>(credits->layout());
-    auto* creditsText = new QLabel(
+    #ifdef Q_OS_WIN
+    const QString creditsTextValue =
+        tr("Frog artwork © 2026 Emne, licensed GPL-3.0-or-later as part of the "
+           "Kaeru project; the official artwork is used unchanged.\n"
+           "Built with Qt 6. Windows inhibition uses documented power "
+           "requests. Thanks to the Qt and Microsoft developer communities "
+           "whose documentation and tools make Kaeru possible.");
+#else
+    const QString creditsTextValue =
         tr("Frog artwork © 2026 Emne, licensed GPL-3.0-or-later as part of the "
            "Kaeru project; the official artwork is used unchanged.\n"
            "Built with Qt 6. Desktop inhibition uses xdg-desktop-portal with "
            "a systemd-logind fallback. Thanks to the GNOME, XDG and Qt "
-           "communities whose free software makes Kaeru possible."),
-        credits);
+           "communities whose free software makes Kaeru possible.");
+#endif
+    auto* creditsText = new QLabel(creditsTextValue, credits);
     creditsText->setWordWrap(true);
     creditLayout->addWidget(creditsText);
     root->addWidget(credits);

@@ -29,7 +29,7 @@ bool XdgAutostartBackend::isEnabled() const
     return QFile::exists(entryPath());
 }
 
-bool AutostartBackend::enable(const QString& extraArgs)
+bool XdgAutostartBackend::enable(const QString& extraArgs)
 {
     QDir dir;
     if (!dir.mkpath(autostartDir())) {
@@ -61,7 +61,7 @@ bool AutostartBackend::enable(const QString& extraArgs)
     return true;
 }
 
-bool AutostartBackend::disable()
+bool XdgAutostartBackend::disable()
 {
     QFile f(entryPath());
     if (!f.exists()) {

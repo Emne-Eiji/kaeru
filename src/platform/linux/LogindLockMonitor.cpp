@@ -31,13 +31,13 @@ LogindLockMonitor::LogindLockMonitor(QObject* parent)
     }
 }
 
-void LockMonitor::onGnomeActiveChanged(bool active)
+void LogindLockMonitor::onGnomeActiveChanged(bool active)
 {
     m_locked = active;
     emit lockStateChanged(active);
 }
 
-void LockMonitor::onPropertiesChanged(const QString& interface, const QVariantMap& changed, const QStringList& invalidated)
+void LogindLockMonitor::onPropertiesChanged(const QString& interface, const QVariantMap& changed, const QStringList& invalidated)
 {
     Q_UNUSED(invalidated)
     if (interface != QStringLiteral("org.freedesktop.login1.Session"))

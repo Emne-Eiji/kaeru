@@ -181,12 +181,14 @@ void TrayController::onTrayActivated(QSystemTrayIcon::ActivationReason reason)
 {
     switch (reason) {
     case QSystemTrayIcon::Trigger:
+#ifdef Q_OS_WIN
         // Exactly one toggle per single left-click. Windows emits Trigger for
         // both halves of a double-click, so a 250 ms debounce keeps the
         // documented "left-click toggles" behaviour honest.
         if (m_toggleClock.elapsed() < 250)
             break;
         m_toggleClock.restart();
+#endif
         m_window->app()->toggleKeepAwake();
         break;
     case QSystemTrayIcon::Context:
@@ -208,7 +210,9 @@ void TrayController::rebuildMenu()
     if (!m_menu) {
         Application* app = m_window->app();
         m_menu = new QMenu(m_window);
+#ifdef Q_OS_WIN
         m_menu->setToolTipsVisible(true);
+#endif
 
         m_statusAction = m_menu->addAction(QString());
         m_statusAction->setCheckable(false);
@@ -218,21 +222,29 @@ void TrayController::rebuildMenu()
             app->toggleKeepAwake();
         });
 
+#ifdef Q_OS_WIN
         m_offAction = m_menu->addAction(tr("Turn Keep Awake off"));
         connect(m_offAction, &QAction::triggered, app, [app] { app->awakeOff(); });
+#endif
         m_menu->addSeparator();
 
+#ifdef Q_OS_WIN
         auto* awakeMenu = m_menu->addMenu(tr("Keep awake for"));
         m_durationGroup = new QActionGroup(this);
         m_durationGroup->setExclusive(true);
+#else
+        auto* awakeMenu = m_menu->addMenu(tr("Kaeru"));
+#endif
         const auto addDuration = [this, app, awakeMenu](const QString& label,
                                                         AwakeDuration::Kind kind) {
             const AwakeDuration duration = AwakeDuration::standard(kind);
             QAction* action = awakeMenu->addAction(label);
+#ifdef Q_OS_WIN
             action->setCheckable(true);
             action->setActionGroup(m_durationGroup);
             action->setData(duration.token());
             m_durationActions.append(action);
+#endif
             connect(action, &QAction::triggered, app, [app, duration] {
                 app->selectAwakeDuration(duration);
             });
@@ -244,10 +256,12 @@ void TrayController::rebuildMenu()
         addDuration(tr("Indefinitely"), AwakeDuration::Kind::Indefinite);
         awakeMenu->addSeparator();
         QAction* custom = awakeMenu->addAction(tr("Custom…"));
+#ifdef Q_OS_WIN
         custom->setCheckable(true);
         custom->setActionGroup(m_durationGroup);
         custom->setData(QStringLiteral("custom"));
         m_durationActions.append(custom);
+#endif
         connect(custom, &QAction::triggered, this, [this] {
             // Defer so the platform menu closes before the modal dialog.
             QTimer::singleShot(0, this, [this] { showCustomDurationDialog(); });

@@ -27,6 +27,7 @@ QString xdgBase(const char* envVar, QStandardPaths::StandardLocation fallback)
 }
 #endif
 
+#ifdef Q_OS_WIN
 QString roamingBase()
 {
     const QString sandbox = testHome();
@@ -48,6 +49,7 @@ QString localBase()
         return env;
     return QDir::homePath() + QStringLiteral("/AppData/Local");
 }
+#endif
 
 } // namespace
 
