@@ -228,6 +228,7 @@ welcome through issues and pull requests; repository conventions are in
 
 - [Testing and acceptance evidence](docs/testing.md)
 - [Windows validation record](docs/windows-validation.md)
+- [0.3.0 release notes (draft)](docs/release-notes-0.3.0.md)
 - [Legacy materials archive](docs/legacy/README.md)
 - [Technical architecture](docs/handoff/KAERU_TECHNICAL_ARCHITECTURE.md)
 - [Open issues and limitations](docs/handoff/KAERU_OPEN_ISSUES.md)
