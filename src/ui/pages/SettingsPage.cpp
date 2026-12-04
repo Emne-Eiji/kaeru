@@ -53,6 +53,7 @@ SettingsPage::SettingsPage(Application* app, QWidget* parent)
     startupNote->setWordWrap(true);
     cardLayout->addWidget(startupNote);
 
+    #ifdef Q_OS_WIN
     m_startupStatus = new QLabel(startupCard);
     m_startupStatus->setObjectName(QStringLiteral("Subtle"));
     m_startupStatus->setWordWrap(true);
@@ -66,6 +67,7 @@ SettingsPage::SettingsPage(Application* app, QWidget* parent)
     repairRow->addWidget(m_repairStartup);
     repairRow->addStretch(1);
     cardLayout->addLayout(repairRow);
+#endif
     root->addWidget(startupCard);
 
     // ---- Notifications ----
@@ -168,8 +170,9 @@ void SettingsPage::loadFromSettings()
                                                                     : 0);
     }
 
-    // The checkbox reflects what the operating system will actually do, not
-    // just the stored intent. Windows can disable a Run entry in
+    #ifdef Q_OS_WIN
+    // On Windows the checkbox reflects what the operating system will actually
+    // do, not just the stored intent. Windows can disable a Run entry in
     // Settings > Apps > Startup; claiming "on" there would be dishonest.
     const AutostartBackend::State autostartState =
         m_app->autostart() ? m_app->autostart()->state()
@@ -181,6 +184,7 @@ void SettingsPage::loadFromSettings()
     }
     m_keepAwakeOnLogin->setEnabled(autostartOn);
     refreshStartupStatus();
+#endif
 }
 
 void SettingsPage::refreshStartupStatus()

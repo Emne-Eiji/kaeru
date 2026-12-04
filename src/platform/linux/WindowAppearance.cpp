@@ -1,5 +1,7 @@
 #include "platform/WindowAppearance.h"
 
+#include <QtGlobal>
+
 namespace kaeru {
 
 void applyWindowAppearance(QWidget* window, bool dark)

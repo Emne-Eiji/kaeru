@@ -22,7 +22,7 @@ PortalThemeWatcher::PortalThemeWatcher(QObject* parent)
         readInitial();
 }
 
-void ThemeWatcher::readInitial()
+void PortalThemeWatcher::readInitial()
 {
     QDBusInterface settings(QStringLiteral("org.freedesktop.portal.Desktop"),
         QStringLiteral("/org/freedesktop/portal/desktop"),
@@ -44,14 +44,14 @@ void ThemeWatcher::readInitial()
     });
 }
 
-void ThemeWatcher::onSettingChanged(const QString& namespaceName, const QString& key, const QDBusVariant& value)
+void PortalThemeWatcher::onSettingChanged(const QString& namespaceName, const QString& key, const QDBusVariant& value)
 {
     if (namespaceName != QStringLiteral("org.freedesktop.appearance") || key != QStringLiteral("color-scheme"))
         return;
     setScheme(value.variant().toUInt());
 }
 
-void ThemeWatcher::setScheme(quint32 value)
+void PortalThemeWatcher::setScheme(quint32 value)
 {
     const ColorScheme next = value == 1 ? ColorScheme::Dark : ColorScheme::Light;
     if (next != m_scheme) {
