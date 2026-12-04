@@ -120,11 +120,14 @@ Application::Application(bool backgroundMode, QObject* parent)
     // Platform monitors
     if (m_powerMonitor) {
         connect(m_powerMonitor.get(), &PowerMonitor::prepareForSleep, this, &Application::onPrepareForSleep);
+        const QString monitorDetail = m_powerMonitor->detail();
         m_capabilities.update(QStringLiteral("suspend-events"), {
             QStringLiteral("suspend-events"), QStringLiteral("Suspend/resume events"),
-            m_powerMonitor->available() ? QStringLiteral("available") : QStringLiteral("unavailable"),
+            m_powerMonitor->availabilityStatus(),
             m_powerMonitor->sourceName(), m_powerMonitor->available()
-                ? QStringLiteral("suspend/resume boundary observed")
+                ? (monitorDetail.isEmpty()
+                       ? QStringLiteral("suspend/resume boundary observed")
+                       : monitorDetail)
                 : QStringLiteral("no suspend signal source found — suspend boundary not detected") });
     }
     if (m_lockMonitor) {
