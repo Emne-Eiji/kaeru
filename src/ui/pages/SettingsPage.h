@@ -22,6 +22,7 @@ public slots:
 
 private slots:
     void onStartupChanged();
+    void onRepairStartup();
     void onNotificationsChanged();
     void onThemeChanged(int index);
     void onDeleteData();
@@ -30,11 +31,14 @@ private:
     void loadFromSettings();
     QWidget* sectionCard(const QString& title);
     void refreshStoragePaths();
+    void refreshStartupStatus();
 
     Application* m_app = nullptr;
 
     QCheckBox* m_startAfterLogin = nullptr;
     QCheckBox* m_keepAwakeOnLogin = nullptr;
+    QLabel* m_startupStatus = nullptr;
+    QPushButton* m_repairStartup = nullptr;
     QCheckBox* m_notifyEnabled = nullptr;
     QCheckBox* m_notifySound = nullptr;
     QCheckBox* m_keepAwakeNotify = nullptr;

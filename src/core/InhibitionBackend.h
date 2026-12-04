@@ -34,6 +34,11 @@ public:
     // True while the backend service is reachable (used by diagnostics).
     virtual bool serviceReachable() const = 0;
 
+    // Called after the machine resumes from suspend. Windows terminates power
+    // requests across suspend, so the backend recreates its OS handles here
+    // while keeping the logical binding ids stable. Default: nothing to do.
+    virtual void onResume() {}
+
 signals:
     void bindingActivated(const QString& bindingId);
     void bindingFailed(const QString& bindingId, bool permissionDenied, const QString& detail);

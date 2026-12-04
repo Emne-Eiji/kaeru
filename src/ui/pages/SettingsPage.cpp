@@ -45,11 +45,27 @@ SettingsPage::SettingsPage(Application* app, QWidget* parent)
     connect(m_keepAwakeOnLogin, &QCheckBox::toggled, this, &SettingsPage::onStartupChanged);
     cardLayout->addWidget(m_keepAwakeOnLogin);
     auto* startupNote = new QLabel(
-        tr("Kaeru starts hidden in the system tray. Autostart only creates Kaeru's own per-user entry."),
+        tr("Kaeru starts hidden in the system tray. Autostart only creates Kaeru's own "
+           "per-user entry, and the operating system's startup settings can disable it "
+           "without deleting that entry."),
         startupCard);
     startupNote->setObjectName(QStringLiteral("Subtle"));
     startupNote->setWordWrap(true);
     cardLayout->addWidget(startupNote);
+
+    m_startupStatus = new QLabel(startupCard);
+    m_startupStatus->setObjectName(QStringLiteral("Subtle"));
+    m_startupStatus->setWordWrap(true);
+    cardLayout->addWidget(m_startupStatus);
+    auto* repairRow = new QHBoxLayout();
+    m_repairStartup = new QPushButton(tr("Repair startup entry"), startupCard);
+    m_repairStartup->setToolTip(tr("Rewrite Kaeru's own startup entry and clear a "
+                                   "Windows-level disable for this app."));
+    m_repairStartup->hide();
+    connect(m_repairStartup, &QPushButton::clicked, this, &SettingsPage::onRepairStartup);
+    repairRow->addWidget(m_repairStartup);
+    repairRow->addStretch(1);
+    cardLayout->addLayout(repairRow);
     root->addWidget(startupCard);
 
     // ---- Notifications ----
@@ -151,6 +167,35 @@ void SettingsPage::loadFromSettings()
                                   : theme == QLatin1String("dark")  ? 2
                                                                     : 0);
     }
+
+    // The checkbox reflects what the operating system will actually do, not
+    // just the stored intent. Windows can disable a Run entry in
+    // Settings > Apps > Startup; claiming "on" there would be dishonest.
+    const AutostartBackend::State autostartState =
+        m_app->autostart() ? m_app->autostart()->state()
+                           : AutostartBackend::State::Unavailable;
+    const bool autostartOn = autostartState == AutostartBackend::State::Enabled;
+    {
+        QSignalBlocker blocker(m_startAfterLogin);
+        m_startAfterLogin->setChecked(autostartOn);
+    }
+    m_keepAwakeOnLogin->setEnabled(autostartOn);
+    refreshStartupStatus();
+}
+
+void SettingsPage::refreshStartupStatus()
+{
+    if (!m_startupStatus || !m_repairStartup)
+        return;
+    if (!m_app->autostart()) {
+        m_startupStatus->setText(tr("Autostart is not available on this platform."));
+        m_repairStartup->hide();
+        return;
+    }
+    const AutostartBackend::State state = m_app->autostart()->state();
+    m_startupStatus->setText(m_app->autostart()->statusDetail());
+    m_repairStartup->setVisible(state == AutostartBackend::State::StaleEntry
+                                 || state == AutostartBackend::State::DisabledBySystem);
 }
 
 void SettingsPage::refreshStoragePaths()
@@ -170,14 +215,56 @@ void SettingsPage::onStartupChanged()
 
     // Autostart only manages Kaeru's own XDG entry (opt-in; never lingering).
     // Always background the startup so login does not pop a window.
+    QString args = QStringLiteral("--background");
+    if (awakeOnLogin)
+        args += QStringLiteral(" --awake-on-login");
     if (afterLogin) {
-        QString args = QStringLiteral("--background");
-        if (awakeOnLogin)
-            args += QStringLiteral(" --awake-on-login");
-        m_app->autostart()->enable(args);
+        if (!m_app->autostart()->enable(args)) {
+            QMessageBox::warning(this, tr("Could not enable autostart"),
+                                 m_app->autostart()->lastError());
+            // Do not leave the checkbox claiming a startup entry that does
+            // not exist.
+            s->setStartAfterLogin(false);
+            QSignalBlocker blocker(m_startAfterLogin);
+            m_startAfterLogin->setChecked(false);
+            m_keepAwakeOnLogin->setEnabled(false);
+        }
     } else {
         m_app->autostart()->disable();
     }
+    refreshStartupStatus();
+}
+
+void SettingsPage::onRepairStartup()
+{
+    AutostartBackend* autostart = m_app->autostart();
+    if (!autostart)
+        return;
+
+    QString args = QStringLiteral("--background");
+    if (m_keepAwakeOnLogin->isChecked())
+        args += QStringLiteral(" --awake-on-login");
+    if (!autostart->repair(args)) {
+        QMessageBox::warning(this, tr("Could not repair autostart"),
+                             autostart->lastError());
+        // A failed repair must not leave the checkbox claiming that Kaeru
+        // starts with Windows.
+        m_app->settings()->setStartAfterLogin(false);
+        {
+            QSignalBlocker blocker(m_startAfterLogin);
+            m_startAfterLogin->setChecked(false);
+        }
+        m_keepAwakeOnLogin->setEnabled(false);
+        refreshStartupStatus();
+        return;
+    }
+    m_app->settings()->setStartAfterLogin(true);
+    {
+        QSignalBlocker blocker(m_startAfterLogin);
+        m_startAfterLogin->setChecked(true);
+    }
+    m_keepAwakeOnLogin->setEnabled(true);
+    refreshStartupStatus();
 }
 
 void SettingsPage::onNotificationsChanged()

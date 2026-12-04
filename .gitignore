@@ -1,8 +1,10 @@
 # Build artifacts
 build/
+build-win/
 Testing/
 *.o
 *.a
+*.obj
 moc_*.cpp
 *.moc
 

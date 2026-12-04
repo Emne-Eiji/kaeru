@@ -32,6 +32,10 @@ public:
     QString theme() const; // "system" | "light" | "dark"
     void setTheme(const QString& theme);
 
+    // First-run tray discoverability hint (Windows notification-area overflow)
+    bool trayHintShown() const;
+    void setTrayHintShown(bool on);
+
     // Keep Awake selection / window placement (WP-08, WP-09)
     QString lastAwakeDurationToken() const;
     void setLastAwakeDurationToken(const QString& token);

@@ -1,31 +1,26 @@
-// Kaeru — screen lock monitor (spec §6.6)
-// Sources: org.gnome.ScreenSaver ActiveChanged (GNOME) + logind LockedHint.
-// Never unlocks; only observes (privacy: no lock circumvention).
+// Kaeru — screen-lock observation interface (spec §6.6)
+// Platform adapters report lock state; none may unlock or circumvent a lock.
 #pragma once
 #include <QObject>
+#include <QString>
 
 namespace kaeru {
 
-class LockMonitor final : public QObject {
+class LockMonitor : public QObject {
     Q_OBJECT
 public:
-    explicit LockMonitor(QObject* parent = nullptr);
+    explicit LockMonitor(QObject* parent = nullptr)
+        : QObject(parent)
+    {
+    }
+    ~LockMonitor() override = default;
 
-    bool available() const { return m_available; }
-    QString sourceName() const { return m_source; }
-    bool isLocked() const { return m_locked; }
+    virtual bool available() const = 0;
+    virtual QString sourceName() const = 0;
+    virtual bool isLocked() const = 0;
 
 signals:
     void lockStateChanged(bool locked);
-
-private slots:
-    void onGnomeActiveChanged(bool active);
-    void onPropertiesChanged(const QString& interface, const QVariantMap& changed, const QStringList& invalidated);
-
-private:
-    bool m_available = false;
-    bool m_locked = false;
-    QString m_source;
 };
 
 } // namespace kaeru

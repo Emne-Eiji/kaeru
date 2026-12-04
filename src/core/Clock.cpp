@@ -5,6 +5,9 @@
 #ifdef Q_OS_LINUX
 #include <time.h>
 #endif
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 namespace kaeru {
 
@@ -30,6 +33,14 @@ public:
 #ifdef Q_OS_LINUX
     struct timespec origin {};
 #endif
+#ifdef Q_OS_WIN
+    // QueryInterruptTime includes suspend/hibernation and is the documented
+    // Windows equivalent of CLOCK_BOOTTIME (available since Windows 10 1607).
+    // Resolved dynamically: MinGW's import library does not export it.
+    using QueryInterruptTimeFn = void(WINAPI*)(PULONGLONG);
+    QueryInterruptTimeFn queryInterrupt = nullptr;
+    ULONGLONG origin = 0;
+#endif
 };
 
 BootTimeSource::BootTimeSource() : d(new Impl)
@@ -39,6 +50,19 @@ BootTimeSource::BootTimeSource() : d(new Impl)
     struct timespec ts;
     if (clock_gettime(CLOCK_BOOTTIME, &ts) == 0) {
         d->origin = ts;
+        d->ok = true;
+    }
+#endif
+#ifdef Q_OS_WIN
+    d->queryInterrupt = reinterpret_cast<Impl::QueryInterruptTimeFn>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "QueryInterruptTime"));
+    if (d->queryInterrupt) {
+        d->queryInterrupt(&d->origin);
+        d->ok = true;
+    } else {
+        // GetTickCount64 is also interrupt-time based (includes sleep) and is
+        // available since Vista; it is an honest fallback, not a fake.
+        d->origin = GetTickCount64() * 10000ULL;
         d->ok = true;
     }
 #endif
@@ -57,6 +81,16 @@ qint64 BootTimeSource::nowMs() const
         }
     }
 #endif
+#ifdef Q_OS_WIN
+    if (d->ok) {
+        ULONGLONG now = 0;
+        if (d->queryInterrupt)
+            d->queryInterrupt(&now);
+        else
+            now = GetTickCount64() * 10000ULL;
+        return static_cast<qint64>((now - d->origin) / 10000ULL);
+    }
+#endif
     // Honest fallback: behave as monotonic (countdown will pause across
     // suspend). Callers must check BootTimeSource::available() and report
     // the limitation (ADR-003); we never silently pretend.
@@ -68,6 +102,9 @@ bool BootTimeSource::available()
 #ifdef Q_OS_LINUX
     struct timespec ts;
     return clock_gettime(CLOCK_BOOTTIME, &ts) == 0;
+#elif defined(Q_OS_WIN)
+    // QueryInterruptTime (Win10 1607+) or the GetTickCount64 fallback.
+    return true;
 #else
     return false;
 #endif

@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
-project(kaeru VERSION 0.2.0 LANGUAGES CXX DESCRIPTION "Kaeru - dependable keep awake utility")
+project(kaeru VERSION 0.3.0 LANGUAGES CXX DESCRIPTION "Kaeru - dependable keep awake utility")
+
+if(WIN32)
+  enable_language(RC)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,13 +15,28 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-add_compile_options(-Wall -Wextra -Wpedantic)
+if(MSVC)
+  add_compile_options(/W4 /permissive- /utf-8 /Zc:__cplusplus)
+else()
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
 set(KAERU_APP_ID "io.github.kaeru.Kaeru")
 add_compile_definitions(KAERU_APP_ID="${KAERU_APP_ID}")
 add_compile_definitions(KAERU_VERSION="${PROJECT_VERSION}")
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets DBus Network Sql Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network Sql Test)
+if(WIN32 AND Qt6_VERSION VERSION_LESS 6.5)
+  # QStyleHints::colorScheme()/colorSchemeChanged() track the Windows
+  # personalisation setting; see docs/decisions/ADR-009-windows-qt-floor.md.
+  message(FATAL_ERROR
+    "The Windows build requires Qt 6.5 or newer (found ${Qt6_VERSION}). "
+    "The Linux build keeps the Qt 6.2 floor.")
+endif()
+if(NOT WIN32)
+  # QtDBus does not exist on Windows; the port uses a local socket instead.
+  find_package(Qt6 REQUIRED COMPONENTS DBus)
+endif()
 
 # ---- core library (no DBus/SQL/Widgets) ----
 add_library(kaeru_core STATIC
@@ -48,24 +67,56 @@ add_library(kaeru_storage STATIC
 )
 target_link_libraries(kaeru_storage PUBLIC Qt6::Core Qt6::Sql kaeru_core)
 
-# ---- platform library (DBus adapters) ----
-add_library(kaeru_platform STATIC
-  src/platform/PortalInhibitBackend.cpp
-  src/platform/LogindInhibitBackend.cpp
-  src/platform/LogindPowerMonitor.cpp
-  src/platform/LockMonitor.cpp
-  src/platform/Notifications.cpp
-  src/platform/AutostartBackend.cpp
-  src/platform/SingleInstance.cpp
-  src/platform/ThemeWatcher.cpp
+# ---- platform library (one implementation per OS, selected here) ----
+add_library(kaeru_platform STATIC)
+
+# The shared interfaces carry Q_OBJECT/signals; listing the headers as target
+# sources lets AUTOMOC generate their meta-object code in this library.
+target_sources(kaeru_platform PRIVATE
+  src/platform/AutostartBackend.h
+  src/platform/ColorScheme.h
+  src/platform/LockMonitor.h
+  src/platform/Notifications.h
+  src/platform/Platform.h
+  src/platform/PowerMonitor.h
+  src/platform/SingleInstance.h
+  src/platform/ThemeWatcher.h
 )
-target_link_libraries(kaeru_platform PUBLIC Qt6::Core Qt6::DBus kaeru_core)
+if(WIN32)
+  target_sources(kaeru_platform PRIVATE
+    src/platform/windows/Platform.cpp
+    src/platform/windows/WindowsInhibitBackend.cpp
+    src/platform/windows/WindowsPowerMonitor.cpp
+    src/platform/windows/WindowsLockMonitor.cpp
+    src/platform/windows/WindowsAutostartBackend.cpp
+    src/platform/windows/WindowsNotifications.cpp
+    src/platform/windows/WindowsSingleInstance.cpp
+    src/platform/windows/WindowsThemeWatcher.cpp
+  )
+  target_link_libraries(kaeru_platform
+    PUBLIC Qt6::Core Qt6::Gui Qt6::Network kaeru_core
+    PRIVATE wtsapi32 dwmapi powrprof user32)
+  target_compile_definitions(kaeru_platform PRIVATE
+    UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
+else()
+  target_sources(kaeru_platform PRIVATE
+    src/platform/linux/Platform.cpp
+    src/platform/linux/PortalInhibitBackend.cpp
+    src/platform/linux/LogindInhibitBackend.cpp
+    src/platform/linux/LogindPowerMonitor.cpp
+    src/platform/linux/LogindLockMonitor.cpp
+    src/platform/linux/FreeDesktopNotifications.cpp
+    src/platform/linux/XdgAutostartBackend.cpp
+    src/platform/linux/DBusSingleInstance.cpp
+    src/platform/linux/PortalThemeWatcher.cpp
+  )
+  target_link_libraries(kaeru_platform PUBLIC Qt6::Core Qt6::DBus kaeru_core)
+endif()
 
 # ---- app library (shared by GUI + CLI) ----
 add_library(kaeru_app STATIC
   src/app/Application.cpp
   src/app/CommandRouter.cpp
-  src/app/ControlService.cpp
   src/app/CliParser.cpp
   src/app/Paths.cpp
   src/app/RecoveryManager.cpp
@@ -73,7 +124,12 @@ add_library(kaeru_app STATIC
   src/app/WorkSessionManager.cpp
   src/app/UpdateChecker.cpp
 )
-target_link_libraries(kaeru_app PUBLIC Qt6::Core Qt6::DBus Qt6::Network kaeru_core kaeru_platform kaeru_storage)
+if(NOT WIN32)
+  # D-Bus control service is the Linux single-instance IPC surface.
+  target_sources(kaeru_app PRIVATE src/app/ControlService.cpp)
+  target_link_libraries(kaeru_app PUBLIC Qt6::DBus)
+endif()
+target_link_libraries(kaeru_app PUBLIC Qt6::Core Qt6::Network kaeru_core kaeru_platform kaeru_storage)
 
 # ---- UI library ----
 add_library(kaeru_ui STATIC
@@ -92,6 +148,12 @@ add_library(kaeru_ui STATIC
   src/ui/pages/DiagnosticsPage.cpp
   src/ui/pages/AboutPage.cpp
 )
+if(WIN32)
+  target_sources(kaeru_ui PRIVATE src/platform/windows/WindowAppearance.cpp)
+  target_link_libraries(kaeru_ui PRIVATE dwmapi)
+else()
+  target_sources(kaeru_ui PRIVATE src/platform/linux/WindowAppearance.cpp)
+endif()
 target_link_libraries(kaeru_ui PUBLIC Qt6::Widgets Qt6::Gui kaeru_app)
 
 # ---- main executable ----
@@ -110,19 +172,78 @@ qt_add_resources(kaeru_ui RESOURCES_PREFIX "/" PREFIX "/" BASE resources
   ${KAERU_FROG_PNGS}
 )
 
-add_executable(kaeru src/app/main.cpp)
-target_link_libraries(kaeru PRIVATE kaeru_ui Qt6::Widgets)
+if(WIN32)
+  # Compile the resource separately: CMake's RC rule passes target include
+  # directories unquoted to windres, which breaks when the checkout path
+  # contains spaces (a normal Windows situation). The custom command keeps
+  # every path quoted and runs from the resource directory.
+  set(KAERU_WIN_RC_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/kaeru_win_res.obj")
+  string(REPLACE "." "," KAERU_VERSION_COMMA "${PROJECT_VERSION}")
+  set(KAERU_VERSION_RC "${KAERU_VERSION_COMMA},0")
+  # windres mangles -I paths that contain spaces, so the version travels as
+  # preprocessor definitions instead of a generated header.
+  add_custom_command(
+    OUTPUT "${KAERU_WIN_RC_OBJECT}"
+    COMMAND "${CMAKE_RC_COMPILER}" -O coff
+            -DKAERU_VERSION_RC=${KAERU_VERSION_RC}
+            -DKAERU_VERSION_NUMBER=${PROJECT_VERSION}
+            -i kaeru.rc -o "${KAERU_WIN_RC_OBJECT}"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources/windows"
+    DEPENDS
+      resources/windows/kaeru.rc
+      resources/windows/kaeru.ico
+      resources/windows/kaeru.manifest
+    VERBATIM)
+  add_custom_target(kaeru_windows_resources DEPENDS "${KAERU_WIN_RC_OBJECT}")
+
+  qt_add_executable(kaeru WIN32 src/app/main_gui.cpp)
+  add_dependencies(kaeru kaeru_windows_resources)
+  target_link_libraries(kaeru PRIVATE kaeru_ui Qt6::Widgets shell32 "${KAERU_WIN_RC_OBJECT}")
+
+  # Console companion: no Qt GUI, so it can print and return exit codes.
+  add_executable(kaeru-cli src/app/main_cli.cpp)
+  target_link_libraries(kaeru-cli PRIVATE kaeru_app kaeru_platform Qt6::Core)
+else()
+  add_executable(kaeru src/app/main.cpp)
+  target_link_libraries(kaeru PRIVATE kaeru_ui Qt6::Widgets Qt6::DBus)
+endif()
 
 # ---- unit tests ----
 enable_testing()
-foreach(t IN ITEMS clocks registry coordinator timerengine focus worklog storage csv cliparser notify workmanager reports traystate manualawake icons awakeduration settings updates theme windowgeometry)
+if(WIN32)
+  # The suite runs with QT_QPA_PLATFORM=offscreen, inherited from the Linux
+  # test configuration. Windows Qt ships the plugin but windeployqt does not
+  # copy it for GUI apps, so place it beside the tests.
+  get_target_property(KAERU_QOFFSCREEN_PLUGIN Qt6::QOffscreenIntegrationPlugin IMPORTED_LOCATION_RELEASE)
+  if(NOT KAERU_QOFFSCREEN_PLUGIN)
+    get_target_property(KAERU_QOFFSCREEN_PLUGIN Qt6::QOffscreenIntegrationPlugin IMPORTED_LOCATION)
+  endif()
+  if(KAERU_QOFFSCREEN_PLUGIN)
+    file(COPY "${KAERU_QOFFSCREEN_PLUGIN}" DESTINATION "${CMAKE_BINARY_DIR}/platforms")
+  endif()
+endif()
+set(KAERU_TESTS clocks registry coordinator timerengine focus worklog storage csv cliparser notify workmanager reports traystate manualawake icons awakeduration settings updates theme windowgeometry)
+if(WIN32)
+  list(APPEND KAERU_TESTS autostart)
+endif()
+foreach(t IN ITEMS ${KAERU_TESTS})
   add_executable(test_${t} tests/unit/test_${t}.cpp)
-  target_link_libraries(test_${t} PRIVATE kaeru_app kaeru_ui Qt6::Test)
+  if(t STREQUAL "autostart")
+    # Registry/autostart tests need the platform adapter, not the whole UI.
+    target_link_libraries(test_${t} PRIVATE kaeru_platform Qt6::Test)
+  else()
+    target_link_libraries(test_${t} PRIVATE kaeru_app kaeru_ui Qt6::Test)
+  endif()
   add_test(NAME test_${t} COMMAND test_${t})
   set_tests_properties(test_${t} PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KAERU_TEST_MODE=1")
 endforeach()
 
+if(WIN32)
+  install(TARGETS kaeru kaeru-cli RUNTIME DESTINATION .)
+  install(FILES README-Windows.md README.md LICENSE THIRD_PARTY_NOTICES.md DESTINATION .)
+  install(FILES scripts/deploy-windows.ps1 scripts/build-installer.ps1 DESTINATION scripts)
+else()
 install(TARGETS kaeru RUNTIME DESTINATION bin)
 install(FILES resources/io.github.kaeru.Kaeru.desktop DESTINATION share/applications RENAME io.github.kaeru.Kaeru.desktop)
 install(FILES resources/io.github.kaeru.Kaeru.metainfo.xml DESTINATION share/metainfo RENAME io.github.kaeru.Kaeru.metainfo.xml)
@@ -135,6 +256,7 @@ install(FILES LICENSE DESTINATION share/doc/kaeru)
 install(FILES resources/icons/frog/awake.svg
   DESTINATION share/icons/hicolor/scalable/apps
   RENAME io.github.kaeru.Kaeru.svg)
+
 install(FILES resources/icons/frog/focused.svg
   DESTINATION share/icons/hicolor/scalable/apps
   RENAME io.github.kaeru.Kaeru.focused.svg)
@@ -148,3 +270,4 @@ foreach(px 16 24 32 48 64 128 256)
       RENAME io.github.kaeru.Kaeru-${state}.png)
   endforeach()
 endforeach()
+endif()

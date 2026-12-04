@@ -4,6 +4,8 @@
 #include "TrayController.h"
 #include "WindowGeometry.h"
 
+#include "platform/WindowAppearance.h"
+
 #include "pages/AboutPage.h"
 #include "pages/OverviewPage.h"
 #include "pages/SettingsPage.h"
@@ -33,6 +35,7 @@ MainWindow::MainWindow(Application* app, QWidget* parent)
     setMinimumSize(900, 650);
     resize(1100, 760);
 
+    installWindowAppearance();
     buildUi();
     restoreWindowGeometry();
     applyTheme();
@@ -144,6 +147,9 @@ void MainWindow::saveWindowGeometry() const
 void MainWindow::applyTheme()
 {
     Theme::instance().apply(m_app->settings()->theme(), m_app->themeWatcher()->scheme());
+    // Keep the native frame consistent with the chosen appearance (DWM on
+    // Windows; a no-op where the window manager owns decorations).
+    applyWindowAppearance(this, Theme::instance().isDark());
 }
 
 void MainWindow::showWindow()

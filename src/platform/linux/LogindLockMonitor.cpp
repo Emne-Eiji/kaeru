@@ -1,11 +1,11 @@
-#include "LockMonitor.h"
+#include "LogindLockMonitor.h"
 
 #include <QDBusConnection>
 
 namespace kaeru {
 
-LockMonitor::LockMonitor(QObject* parent)
-    : QObject(parent)
+LogindLockMonitor::LogindLockMonitor(QObject* parent)
+    : LockMonitor(parent)
 {
     QDBusConnection session = QDBusConnection::sessionBus();
 

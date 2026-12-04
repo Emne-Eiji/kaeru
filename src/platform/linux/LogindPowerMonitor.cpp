@@ -5,7 +5,7 @@
 namespace kaeru {
 
 LogindPowerMonitor::LogindPowerMonitor(QObject* parent)
-    : QObject(parent)
+    : PowerMonitor(parent)
 {
     QDBusConnection system = QDBusConnection::systemBus();
     m_available = system.connect(QString::fromUtf8("org.freedesktop.login1"),

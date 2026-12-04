@@ -41,6 +41,17 @@ void Settings::setModuleEnabled(Module m, bool on)
     emit changed();
 }
 
+bool Settings::trayHintShown() const
+{
+    return m_settings.value(QStringLiteral("ui/trayHintShown"), false).toBool();
+}
+void Settings::setTrayHintShown(bool on)
+{
+    m_settings.setValue(QStringLiteral("ui/trayHintShown"), on);
+    m_settings.sync();
+    emit changed();
+}
+
 bool Settings::startAfterLogin() const { return m_settings.value(QStringLiteral("startup/startAfterLogin"), false).toBool(); }
 void Settings::setStartAfterLogin(bool on) { m_settings.setValue(QStringLiteral("startup/startAfterLogin"), on); m_settings.sync(); emit changed(); }
 bool Settings::keepAwakeOnLogin() const { return m_settings.value(QStringLiteral("startup/keepAwakeOnLogin"), false).toBool(); }
