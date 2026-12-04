@@ -317,7 +317,7 @@ Results:
   user is not root;
 - extracted `/usr/bin/kaeru --version` prints `kaeru 0.3.0`;
 - package SHA-256:
-  `1907e1f674f30066c9b2830df71c532e6683bd0c353b2db521755f58eefe97c2`.
+  `4abf02c5e52c5120d339c4e389c30e630f090efc14ab3c3eb1fb7f95466c6d09`.
 
 Actual installation, upgrade, removal, and reinstallation remain pending owner
 testing because the agent has no privileged access.
