@@ -1,5 +1,11 @@
 # Kaeru on Windows 10 and Windows 11
 
+> **Historical note:** this document is the pre-implementation Windows
+> assessment. A native port was subsequently implemented. See
+> `docs/windows-validation.md` for the recorded build/test evidence and the
+> remaining validation gaps; statements below about “no Windows build” refer
+> to the assessment date, not the current tree.
+
 ## Port, packaging, and release assessment
 
 | | |

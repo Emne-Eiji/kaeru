@@ -1,4 +1,4 @@
-.TH KAERU 1 "2026-11-16" "kaeru 0.2.0" "Kaeru manual"
+.TH KAERU 1 "2026-12-04" "kaeru 0.3.0" "Kaeru manual"
 .SH NAME
 kaeru \- keep your computer awake on request
 .SH SYNOPSIS
@@ -9,8 +9,8 @@ kaeru \- keep your computer awake on request
 asks the desktop to prevent automatic system sleep and screen blanking
 (via the xdg\-desktop\-portal Inhibit interface, with a systemd\-logind
 sleep:block fallback). Keep Awake can run for 15 minutes, 30 minutes,
-1 hour, 2 hours, or until turned off. Choosing a new duration replaces the
-current request; requests never stack.
+1 hour, 2 hours, a validated custom finite duration, or until turned off.
+Choosing a new duration replaces the current request; requests never stack.
 .PP
 Kaeru never modifies global power\-management settings and never
 synthesizes input activity. Everything is local: no accounts, no cloud and

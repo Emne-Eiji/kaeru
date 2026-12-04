@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Kaeru
-Source: https://github.com/kaeru/kaeru
+Source: https://github.com/Emne-Eiji/kaeru
 
 Files: *
 Copyright: 2026 Kaeru contributors

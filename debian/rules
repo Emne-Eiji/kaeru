@@ -9,3 +9,13 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 # Unit tests run in CI/regression (ctest) rather than during the package
 # build: the build user's environment is not the validation environment.
 override_dh_auto_test:
+
+# The canonical workspace is on a filesystem that presents all files as
+# executable. Debian data files must still be installed with normal modes.
+override_dh_fixperms:
+	dh_fixperms
+	find debian/kaeru/usr/share -type f -exec chmod 0644 {} +
+
+override_dh_md5sums:
+	dh_md5sums
+	chmod 0644 debian/kaeru/DEBIAN/md5sums

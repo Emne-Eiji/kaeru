@@ -1,8 +1,12 @@
-# Kaeru — Next-Agent Onboarding (0.2.0)
+# Kaeru — Next-Agent Onboarding (0.2.0 baseline)
 
-> Start here. Read this file, then `docs/handoff/README.md`, then the
-> documents it points to. The 0.2.0 release candidate is built and verified;
-> **user acceptance and root package lifecycle testing are still pending.**
+> **Historical baseline:** this onboarding describes the Linux 0.2.0
+> candidate. The current cross-platform tree is 0.3.0; start with `README.md`,
+> `docs/testing.md`, and `docs/windows-validation.md`.
+>
+> Read this file, then `docs/handoff/README.md`, then the documents it points
+> to. The 0.2.0 release candidate is built and verified; **user acceptance and
+> root package lifecycle testing are still pending.**
 
 ## 0. Honest status
 
@@ -26,8 +30,8 @@ tests as acceptance. See `docs/DELIVERY_REPORT_0.2.0.md` §8–9.
 
 | What | Path |
 |---|---|
-| Application repo (git) | `/home/banana/Constellation/Idea Dev/opencode/Kaeru/kaeru` |
-| Workspace root | `/home/banana/Constellation/Idea Dev/opencode/Kaeru` |
+| Application repo (git) | `/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru` |
+| Workspace root | `/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru` |
 | Original frog artwork (read-only) | `…/Kaeru/frog_icons/` |
 | Documentation package (authoritative spec) | `…/Kaeru/Kaeru_Documentation_Package_v0.1.1/` |
 | Build dir | `…/Kaeru/kaeru/build` |
@@ -60,7 +64,7 @@ tests as acceptance. See `docs/DELIVERY_REPORT_0.2.0.md` §8–9.
 ## 4. Build / test / run
 
 ```bash
-cd "/home/banana/Constellation/Idea Dev/opencode/Kaeru/kaeru"
+cd "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru"
 
 # Configure + build (Release)
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
