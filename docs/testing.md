@@ -30,7 +30,7 @@ Focus/Work Log remain for the preserved code and future re-enablement.
 Run:
 
 ```bash
-cd "/home/banana/Constellation/Idea Dev/opencode/Kaeru/kaeru/build"
+cd "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru/build"
 ctest --output-on-failure -j"$(nproc)"
 ```
 
@@ -271,3 +271,74 @@ only to confirm no Kaeru logind inhibitor remains.
   per-line font sizes cannot be expressed in the GNOME panel. The status dot
   is green/red and the text is exact; Qt-hosted menus use rich text.
 - Full implementation record: `docs/handoff/KAERU_WP08_WP09.md`.
+
+## 9. Cross-platform 0.3.0 consolidation verification
+
+**Environment:** Pop!_OS 22.04 LTS, GNOME 42, X11, Qt 6.2.4, GCC 11.4.0,
+CMake 3.22.1. The validation host has no sudo access.
+
+### Source build and tests
+
+```bash
+cmake -S "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru" \
+      -B /tmp/opencode/kaeru-build-0.3.0 -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/opencode/kaeru-build-0.3.0 -j"$(nproc)"
+ctest --test-dir /tmp/opencode/kaeru-build-0.3.0 --output-on-failure -j"$(nproc)"
+```
+
+Results:
+
+- build exit `0`;
+- **0 compiler warnings**;
+- **20/20 tests passed**;
+- `/tmp/opencode/kaeru-build-0.3.0/kaeru --version` prints
+  `kaeru 0.3.0 (app id io.github.kaeru.Kaeru)`.
+
+### Debian package
+
+```bash
+dpkg-buildpackage -us -uc -b
+lintian ../kaeru_0.3.0_amd64.deb
+```
+
+The package was built from a temporary copy on a POSIX filesystem because the
+canonical NTFS-mounted workspace presents all source files as executable.
+The source tree contains a debhelper permission override so the same package
+layout is produced correctly when built from that filesystem.
+
+Results:
+
+- package: `kaeru_0.3.0_amd64.deb`;
+- package version: `0.3.0`;
+- architecture: `amd64`;
+- `lintian`: clean;
+- `dpkg --dry-run -i` reached the unpack-preparation stage without a package
+  format error; it could not open `/var/log/dpkg.log` because the validation
+  user is not root;
+- extracted `/usr/bin/kaeru --version` prints `kaeru 0.3.0`;
+- package SHA-256:
+  `1907e1f674f30066c9b2830df71c532e6683bd0c353b2db521755f58eefe97c2`.
+
+Actual installation, upgrade, removal, and reinstallation remain pending owner
+testing because the agent has no privileged access.
+
+### Platform controls
+
+- Linux tray construction is compile-time separated: no Windows
+  `Turn Keep Awake off` action, no Windows checkable-duration menu, and the
+  duration submenu remains `Kaeru`. The Linux left-click path has no Windows
+  250 ms debounce.
+- Windows retains its own left-click toggle and off action.
+- Windows-only startup-repair controls are not constructed on Linux; the
+  Linux autostart checkbox returns to the stored-preference behaviour.
+- The 0.2.0-3 installed GUI/tray acceptance evidence above remains the last
+  direct GNOME runtime evidence. The 0.3.0 GUI was not independently
+  re-installed or re-observed in this Phase 2 pass.
+
+### Isolation limitation
+
+An attempted isolated `dbus-run-session` CLI smoke test could not reach the
+background instance; the isolated session’s portal/FUSE setup was incomplete.
+This is recorded as inconclusive, not as a product failure. The earlier
+installed 0.2.0-3 CLI/single-instance evidence and the 0.3.0 unit tests remain
+the available evidence.

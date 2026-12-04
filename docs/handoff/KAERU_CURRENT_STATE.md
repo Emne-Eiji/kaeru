@@ -1,5 +1,9 @@
-# Kaeru — Current State (0.2.0, 2026-11-16)
+# Kaeru — Current State (0.2.0 baseline, 2026-11-16)
 
+> **Historical baseline:** this document records the Linux 0.2.0 state. The
+> current cross-platform tree is 0.3.0; see `README.md`,
+> `docs/testing.md`, and `docs/windows-validation.md`.
+>
 > Every fact below was verified by direct execution or source inspection
 > during the 0.2.0 release work. Unverified items are labeled.
 
@@ -7,8 +11,8 @@
 
 | Item | Value |
 |---|---|
-| Repository | `/home/banana/Constellation/Idea Dev/opencode/Kaeru/kaeru` |
-| Workspace root | `/home/banana/Constellation/Idea Dev/opencode/Kaeru` (contains `frog_icons/`, `kaeru/`, documentation package) |
+| Repository | `/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru` |
+| Workspace root | `/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru` (contains the integrated repository and local `archive/`) |
 | Branch | `main` |
 | Baseline | `d8ce6ae` — 0.1.1 handoff package |
 | Release commits | `472323a` core Keep Awake · `07b81f3` UI/icons · `743ec78` CLI/autostart · `cfebbbe` packaging · `b67fc21` deferred Work Log read-only · final docs commit (`git log -1`) |
@@ -53,7 +57,7 @@ tested: Pop!_OS 22.04 / X11 only.
   warnings.
 
 ```bash
-cd "/home/banana/Constellation/Idea Dev/opencode/Kaeru/kaeru"
+cd "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ```
@@ -68,7 +72,7 @@ cmake --build build -j"$(nproc)"
   sandboxes; real user data is never touched.
 
 ```bash
-cd "/home/banana/Constellation/Idea Dev/opencode/Kaeru/kaeru/build"
+cd "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru/build"
 ctest --output-on-failure -j"$(nproc)"
 ```
 

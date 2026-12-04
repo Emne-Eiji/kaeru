@@ -56,6 +56,10 @@ Display-only mode is mapped to **system + display**, because Windows power
 requests cannot guarantee a display-only hold through the system sleep timeout.
 Diagnostics says so; Kaeru does not claim a guarantee it cannot provide.
 
+When notifications are enabled and “Play a sound with notifications” is on,
+Kaeru uses the standard Windows notification beep. Actual audibility still
+depends on the Windows sound scheme and volume.
+
 ## Autostart and Windows' own switch
 
 Settings > Startup writes only Kaeru's own per-user Run value. Windows can
@@ -123,13 +127,17 @@ An unsigned build triggers SmartScreen.
 
 ## Verification notes
 
+See [docs/windows-validation.md](docs/windows-validation.md) for the recorded
+build/test evidence and the remaining Windows 11 checklist.
+
 - `powercfg /requests` in an elevated prompt shows Kaeru's active power
   request and its reason string.
 - Windows always ends power requests on user-initiated sleep. Kaeru re-creates
   its handles on resume while preserving the logical request and deadline.
 - Windows may end a request during Modern Standby on battery; this is a
   platform limitation, reported in Diagnostics rather than hidden.
-- Closing the app releases every request; nothing is persisted in global power
+- Quitting Kaeru releases every request; closing the main window hides Kaeru
+  while the tray remains available. Nothing is persisted in global power
   settings.
 - Kaeru 0.3.0 for Windows exposes Keep Awake only. Focus, Work Log, and
   Reports remain compiled but deferred, and the SQLite database is not opened

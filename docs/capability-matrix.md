@@ -1,4 +1,9 @@
-# Kaeru — Capability and Compatibility Matrix (0.2.0)
+# Kaeru — Capability and Compatibility Matrix (Linux 0.2.0 baseline)
+
+> This matrix records the Linux 0.2.0 baseline evidence. The cross-platform
+> 0.3.0 release reuses that Linux behaviour and adds the Windows adapters
+> recorded in `docs/windows-validation.md`; Windows 10, Ubuntu 24.04,
+> Wayland, and real suspend/resume remain unverified.
 
 **Honesty rule:** every row is labeled `implemented+tested`,
 `available (untested)`, `partial`, `unavailable`, `deferred`, or

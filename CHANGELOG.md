@@ -2,10 +2,15 @@
 
 All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; versioning: SemVer.
 
-## [0.3.0] - 2026-12-03
+## [0.3.0] - 2026-12-04
+
+### Unified cross-platform release
+- One repository and one shared Qt 6 application, versioned **0.3.0** for both Linux and Windows. The shared core, application, UI and tests now select native platform adapters at configure time.
+- Linux retains the accepted 0.2.0-3 behaviour, including the GNOME menu-based tray interaction, the `Kaeru` duration submenu, and no redundant tray off action. Windows keeps its native left-click toggle and `Turn Keep Awake off` action.
+- The Linux build keeps the Qt 6.2 floor; the Windows build requires Qt 6.5+ for `QStyleHints` colour-scheme tracking (ADR-009).
 
 ### Windows platform release
-- Native Windows x64 build (Windows 11 primary, Windows 10 21H2+ best effort) with the same Keep Awake model as Linux: documented `PowerCreateRequest`/`PowerSetRequest` requests, honest effective-capability reporting, and re-acquisition after resume. The Windows build requires Qt 6.5+ for `QStyleHints` colour-scheme tracking (ADR-009); the Linux build keeps the Qt 6.2 floor.
+- Native Windows x64 build (Windows 11 primary, Windows 10 21H2+ best effort) with the same Keep Awake model as Linux: documented `PowerCreateRequest`/`PowerSetRequest` requests, honest effective-capability reporting, and re-acquisition after resume.
 - Platform adapters moved behind shared interfaces: Windows power requests, `WM_POWERBROADCAST` + `RegisterSuspendResumeNotification`, WTS session-lock observation, named-mutex single instance with a local-pipe JSON control transport, HKCU Run autostart with `StartupApproved` diagnostics/repair, tray notifications, and `QStyleHints` colour-scheme following.
 - `kaeru.exe` remains the GUI tray app; `kaeru-cli.exe` is a console companion that forwards the same commands and returns meaningful exit codes. Second `--background` launches exit silently; a plain second launch activates the running window.
 - Windows tray menu: plain-text status, left-click toggle with a 250 ms debounce, duration choices, Turn Keep Awake off, Open Kaeru, Settings, and Quit. A one-time hint explains the Windows 11 notification-area overflow.
@@ -13,12 +18,22 @@ All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; 
 - Settings > Startup reflects the real HKCU Run entry, including stale paths and Windows-disabled startup entries, and offers an explicit repair action.
 - Packaging: portable ZIP staging with `windeployqt`, per-user Inno Setup script (no elevation, Start Menu AUMID shortcut, data preserved on uninstall), and SHA-256 sums. Code signing remains a release-pipeline step.
 
+### Cross-platform repairs
+- Corrected Linux adapter method definitions after the platform-interface split, so the Linux target compiles again.
+- Kept Windows-only startup-repair and diagnostic controls out of the Linux Settings page.
+- Made the About acknowledgement text platform-aware.
+- Added Windows power-monitor failure detail to suspend/resume diagnostics.
+- Corrected the Windows CLI so `status` and `diagnostics` honour `--json` and otherwise print the human-readable result.
+- Implemented the Windows notification's "Play a sound" option using the standard Windows notification beep.
+- Aligned the application, Debian package, AppStream, manpage and current documentation on version 0.3.0.
+
 ### Known Windows limitations
 - Display-only mode is reported and implemented as system + display, because Windows cannot guarantee a display-only hold through the system sleep timeout.
 - Modern Standby may end a request while on battery; Diagnostics says so instead of hiding it.
 - Native WinRT toasts are not implemented in 0.3.0; notifications use tray balloons (the portable build has no Start Menu shortcut).
+- The Windows binaries are unsigned; SmartScreen warnings are expected.
 
-## [Unreleased]
+## [0.2.0-3] - 2026-11-17
 
 ### WP-08 — tray interaction and unified timer selection
 - Tray status is now an interactive two-line item: `Kaeru: ON`/`OFF` with a green/red state indicator and a smaller gray detail line (`1h 24m remaining`, `Indefinite`, `Inactive`, `Starting…`). The old `Turn off Kaeru` action is removed; the status item toggles using the last selected duration.

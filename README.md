@@ -15,10 +15,11 @@ synthesized input activity. It uses the desktop's own inhibition mechanisms —
 documented Windows power requests on Windows — instead of changing global
 power settings.
 
-Current releases: **0.3.0 for Windows x64** and **0.2.0-3 (Linux Preview)**.
-See [Releases](https://github.com/Emne-Eiji/kaeru/releases).
+Current source release candidate: **Kaeru 0.3.0** for Windows x64 and Linux
+amd64. The latest published release remains **0.2.0-3** until the owner
+publishes 0.3.0. See [Releases](https://github.com/Emne-Eiji/kaeru/releases).
 
-> **Windows:** this checkout also contains a native Windows port (Qt 6 +
+> **Windows:** this repository contains the native Windows port (Qt 6 +
 > power requests, tray app, per-user autostart, console companion). See
 > [README-Windows.md](README-Windows.md) for build and usage details.
 
@@ -63,7 +64,9 @@ and existing data are preserved, but they are not exposed in the GUI or CLI.
 | ![Kaeru tray duration menu](docs/screenshots/tray-durations.png) | ![Kaeru About page](docs/screenshots/about.png) |
 
 These are unmodified crops of Kaeru running on the tested GNOME session. The
-frog artwork is Kaeru's original identity, used unchanged.
+frog artwork is Kaeru's original identity, used unchanged. No Windows
+screenshot is published in this release candidate; the Windows UI uses the
+same shared pages and the native Windows tray menu.
 
 ## Installation
 
@@ -80,7 +83,7 @@ limitation details.
 
 #### Graphical installer (recommended)
 
-1. Download `kaeru_0.2.0-3_amd64.deb` from the
+1. Download `kaeru_0.3.0_amd64.deb` from the
    [Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 2. Open the downloaded file in your file manager.
 3. Choose **Install** in your distribution's package installer and
@@ -93,7 +96,7 @@ needed to use Kaeru.
 #### Terminal alternative (optional)
 
 ```bash
-sudo apt install ./kaeru_0.2.0-3_amd64.deb
+sudo apt install ./kaeru_0.3.0_amd64.deb
 ```
 
 A desktop with Qt 6 is required. `xdg-desktop-portal` is recommended; Kaeru
@@ -116,17 +119,24 @@ new session. Turning Keep Awake off does not erase that choice.
 
 The tray menu is intentionally compact:
 
-- `Kaeru: ON` / `Kaeru: OFF` plus a gray detail line showing remaining time,
+- `Kaeru: ON` / `Kaeru: OFF` plus a detail line showing remaining time,
   `Indefinite`, or `Inactive`. The status item toggles Keep Awake.
-- A `Kaeru` submenu with 15 minutes, 30 minutes, 1 hour, 2 hours,
+- A duration submenu with 15 minutes, 30 minutes, 1 hour, 2 hours,
   Indefinitely, and `Custom…`.
 - Open Kaeru, Settings, and Quit Kaeru.
 
-Physical left- and right-click behavior on the tray icon follows the standard
-behavior of the desktop environment; some desktops open the menu for both
-buttons. The reliable, cross-desktop way to toggle from the tray is the
-`Kaeru: ON/OFF` status item in the menu. A left-click on that item always
-toggles exactly once.
+Platform differences are intentional:
+
+- **Linux/GNOME:** the duration submenu is titled `Kaeru`; there is no
+  redundant “Turn Keep Awake off” action. GNOME opens the menu on a tray
+  left-click, so the accepted interaction is the menu-based status toggle.
+- **Windows:** left-clicking the tray icon toggles Keep Awake; right-click
+  opens the menu, which includes `Turn Keep Awake off`, the duration submenu,
+  Open Kaeru, Settings, and Quit Kaeru.
+
+Physical tray-icon click behavior follows the desktop environment. Do not
+expect Windows-style left-click toggling on GNOME; this is an accepted
+platform limitation, not a defect.
 
 ### Settings and diagnostics
 
@@ -155,13 +165,15 @@ kaeru diagnostics --json
 
 | Item | Status |
 |---|---|
-| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | Tested with the installed 0.2.0-3 package |
-| Debian/Ubuntu `.deb` installation on that environment | Tested |
+| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.0 source builds and automated tests pass; installed-package validation is pending owner testing |
+| Debian/Ubuntu `.deb` build on that environment | Package build and metadata checks performed; installation/removal remains owner-verified |
+| Windows 11 x64 | Owner-reported daily use; Windows build and 21/21 unit tests recorded before this integration pass |
+| Windows 10 22H2/21H2 | Not verified |
 | Ubuntu 24.04 | Not verified |
 | Wayland | Not verified |
 | Other desktop environments and tray hosts | Not verified |
-| Real suspend/resume | Not verified |
-| Audible notification playback | Not verified |
+| Real suspend/resume | Not verified on either platform |
+| Audible notification playback | Not independently observed; Windows uses the standard notification beep |
 
 See [docs/testing.md](docs/testing.md) and
 [docs/capability-matrix.md](docs/capability-matrix.md) for the evidence and
@@ -179,14 +191,19 @@ test boundaries.
 ## Known limitations
 
 - Focus Timer, Work Log, and Reports are deferred and remain hidden.
-- Physical tray-icon left-click behavior is desktop-dependent and is not a
-  supported acceptance requirement; use the menu status item to toggle.
+- On Linux/GNOME, tray-icon left-click opens the menu; the menu status item
+  is the accepted toggle. Windows keeps its native left-click toggle.
 - GNOME's DBusMenu renders plain text, so the status dot carries green/red
   state color and the text itself remains the panel's normal text color.
-- The first release is a pre-release because Ubuntu 24.04, Wayland, and real
-  suspend/resume have not been validated.
-- There is currently no published stable release; `Check for Updates`
-  reports that the update status is unknown rather than claiming success.
+- This release candidate is a pre-release because Ubuntu 24.04, Wayland, and
+  real suspend/resume have not been validated.
+- Windows 10 is not verified. Windows binaries are unsigned; SmartScreen
+  warnings are expected.
+- Native WinRT toast notifications are not implemented; Windows uses tray
+  notifications and the standard notification beep when sound is enabled.
+- The current published release remains 0.2.0-3 until 0.3.0 is approved and
+  published; `Check for Updates` must not claim that 0.3.0 is published
+  before that happens.
 
 ## License and acknowledgements
 
@@ -196,8 +213,9 @@ Kaeru is free software licensed under the **GNU GPL v3 or later**. See
 
 The original frog artwork is © 2026 Emne and is licensed under the same
 GPL-3.0-or-later terms as the project. It is used unchanged. Kaeru is built
-with Qt 6 and relies on xdg-desktop-portal, systemd-logind, and the work of
-the GNOME, XDG, and Qt communities.
+with Qt 6. Linux inhibition relies on xdg-desktop-portal and systemd-logind;
+Windows inhibition uses documented Windows power requests. Thanks to the
+GNOME, XDG, Qt, and Microsoft developer communities.
 
 ## Issues and contributions
 
@@ -209,6 +227,8 @@ welcome through issues and pull requests; repository conventions are in
 ## Documentation
 
 - [Testing and acceptance evidence](docs/testing.md)
+- [Windows validation record](docs/windows-validation.md)
+- [Legacy materials archive](docs/legacy/README.md)
 - [Technical architecture](docs/handoff/KAERU_TECHNICAL_ARCHITECTURE.md)
 - [Open issues and limitations](docs/handoff/KAERU_OPEN_ISSUES.md)
 - [Icon assets and provenance](docs/icon-assets.md)

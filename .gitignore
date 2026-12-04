@@ -22,3 +22,6 @@ debian/files
 debian/*.substvars
 debian/debhelper-build-stamp
 debian/kaeru/
+
+# Local preservation archive (legacy packages, docs, artwork source)
+archive/

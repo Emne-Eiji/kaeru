@@ -1,3 +1,19 @@
+kaeru (0.3.0) unstable; urgency=medium
+
+  * Unified cross-platform 0.3.0 release: one shared Qt 6 application with
+    native Linux and Windows platform adapters.
+  * Windows: native power-request Keep Awake, suspend/resume monitoring,
+    single-instance local control, per-user autostart, tray notifications and
+    Windows theming. Windows 11 is the primary owner-tested target.
+  * Linux: retain the accepted 0.2.0-3 tray behaviour, including the Kaeru
+    duration submenu and menu-based toggle, while repairing the Linux build
+    after the platform-interface split.
+  * Correct platform-specific About/Settings text, Windows CLI status output,
+    suspend/resume diagnostics and the Windows notification sound option.
+  * Align application, package, AppStream and manpage versions on 0.3.0.
+
+ -- Kaeru Maintainers <kaeru@users.noreply.github.com>  Fri, 04 Dec 2026 15:30:00 -0500
+
 kaeru (0.2.0-3) unstable; urgency=medium
 
   * WP-08: interactive tray status (Kaeru: ON/OFF with green/red indicator

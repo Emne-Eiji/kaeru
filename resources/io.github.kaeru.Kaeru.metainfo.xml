@@ -34,6 +34,15 @@
     <display_length compare="ge">600</display_length>
   </requires>
   <releases>
+    <release version="0.3.0" date="2026-12-04">
+      <description>
+        <p>Unified cross-platform release with the accepted Linux tray
+        behaviour and a native Windows port. Adds custom durations, the
+        About page and update check, complete themes, and native Windows
+        power-request support. Focus Timer, Work Log and Reports remain
+        deferred.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-11-16">
       <description>
         <p>Focused initial release: dependable Keep Awake with a single

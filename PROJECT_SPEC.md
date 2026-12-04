@@ -21,12 +21,18 @@ Packaging (maintainable `.deb`, launcher, icons), Keep Awake (manual toggle, tim
 
 ## Platform baseline
 
-- Primary declared target: Ubuntu 24.04 LTS `amd64` (Debian `.deb`).
-- Actual development/validation machine (WP-00): Pop!_OS 22.04 LTS (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4, systemd 249, xdg-desktop-portal with GNOME backend. See `docs/wp00-environment-report.md` and `docs/capability-matrix.md`.
+- Linux target: Ubuntu 24.04 LTS `amd64` (Debian `.deb`); the current tested
+  environment remains Pop!_OS 22.04 LTS (Ubuntu 22.04 base), GNOME 42, X11,
+  Qt 6.2.4.
+- Windows target: Windows 11 x64 primary, Windows 10 x64 21H2+ best effort;
+  owner-reported daily use, with Windows 10 unverified.
+- Ubuntu 24.04, Wayland, and real suspend/resume remain unverified.
 
 ## Default stack (approved)
 
-C++, Qt 6 Widgets, CMake, QtDBus, SQLite (via Qt SQL), Debian debhelper, Qt Test.
+C++17, Qt 6 Widgets, CMake, SQLite (via Qt SQL), Qt Test. Linux adds QtDBus
+and Debian debhelper. Windows adds Qt 6.5+ for `QStyleHints`, native Win32
+adapters, and Inno Setup packaging.
 
 ## Requirement traceability IDs
 
