@@ -1,36 +1,28 @@
-// Kaeru — theme watcher: light/dark following the desktop (ADR-007)
-// Uses the xdg-desktop-portal Settings interface (org.freedesktop.appearance
-// color-scheme), a native API; falls back to system default when unavailable.
+// Kaeru — light/dark theme observation interface (ADR-007)
+// Linux follows the XDG desktop portal; Windows follows Qt's platform
+// colour scheme (QStyleHints), which tracks the Windows personalisation
+// setting. Unknown means "no answer yet"; callers fall back safely.
 #pragma once
-#include "core/Types.h"
+#include "platform/ColorScheme.h"
 
-#include <QDBusVariant>
 #include <QObject>
-#include <QString>
 
 namespace kaeru {
 
-enum class ColorScheme { Unknown, Light, Dark };
-
-class ThemeWatcher final : public QObject {
+class ThemeWatcher : public QObject {
     Q_OBJECT
 public:
-    explicit ThemeWatcher(QObject* parent = nullptr);
+    explicit ThemeWatcher(QObject* parent = nullptr)
+        : QObject(parent)
+    {
+    }
+    ~ThemeWatcher() override = default;
 
-    ColorScheme scheme() const { return m_scheme; }
-    bool available() const { return m_available; }
+    virtual ColorScheme scheme() const = 0;
+    virtual bool available() const = 0;
 
 signals:
     void schemeChanged(ColorScheme scheme);
-
-private slots:
-    void onSettingChanged(const QString& namespaceName, const QString& key, const QDBusVariant& value);
-    void readInitial();
-
-private:
-    void setScheme(quint32 value);
-    ColorScheme m_scheme = ColorScheme::Unknown;
-    bool m_available = false;
 };
 
 } // namespace kaeru

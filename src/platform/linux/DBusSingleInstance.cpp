@@ -1,4 +1,4 @@
-#include "SingleInstance.h"
+#include "DBusSingleInstance.h"
 #include "app/ControlService.h"
 
 #include <QDBusConnection>
@@ -8,12 +8,12 @@
 
 namespace kaeru {
 
-SingleInstance::SingleInstance(QObject* parent)
-    : QObject(parent)
+DBusSingleInstance::DBusSingleInstance(QObject* parent)
+    : SingleInstance(parent)
 {
 }
 
-bool SingleInstance::tryAcquire()
+bool DBusSingleInstance::tryAcquire()
 {
     QDBusConnection bus = QDBusConnection::sessionBus();
     // No AllowReplacement: a second launch must forward to the running
@@ -31,7 +31,7 @@ bool SingleInstance::tryAcquire()
     return m_primary;
 }
 
-bool SingleInstance::activateExisting()
+bool DBusSingleInstance::activateExisting()
 {
     QDBusInterface control(QStringLiteral(KAERU_APP_ID),
         QStringLiteral("/io/github/kaeru/Kaeru"),

@@ -40,6 +40,9 @@ public:
     // Periodic tick (expiry checks + re-resolve); called by TimerEngine or a QTimer.
     void tick(const QDateTime& nowUtc);
 
+    // Tell every backend that the machine resumed. Bindings keep their ids.
+    void notifyResume();
+
     EffectiveAwakeState effectiveState(const QDateTime& nowUtc) const;
     QList<InhibitionBinding> bindings() const;
     QList<InhibitionRequest> requests() const;

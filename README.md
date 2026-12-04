@@ -11,11 +11,16 @@ is up or when you turn it off.
 
 Kaeru is GUI-first and local-first: no account, cloud service, telemetry, or
 synthesized input activity. It uses the desktop's own inhibition mechanisms —
-`xdg-desktop-portal` Inhibit with a `systemd-logind` fallback — instead of
-changing global power settings.
+`xdg-desktop-portal` Inhibit with a `systemd-logind` fallback on Linux, and
+documented Windows power requests on Windows — instead of changing global
+power settings.
 
-Current release: **0.2.0-3 (Linux Preview)**. See
-[Releases](https://github.com/Emne-Eiji/kaeru/releases).
+Current releases: **0.3.0 for Windows x64** and **0.2.0-3 (Linux Preview)**.
+See [Releases](https://github.com/Emne-Eiji/kaeru/releases).
+
+> **Windows:** this checkout also contains a native Windows port (Qt 6 +
+> power requests, tray app, per-user autostart, console companion). See
+> [README-Windows.md](README-Windows.md) for build and usage details.
 
 ## Why Kaeru?
 
@@ -62,7 +67,18 @@ frog artwork is Kaeru's original identity, used unchanged.
 
 ## Installation
 
-### Graphical installer (recommended)
+### Windows
+
+Download `kaeru-0.3.0-windows-x64-setup.exe` (per-user installer) or
+`kaeru-0.3.0-windows-x64-portable.zip` from the
+[Releases page](https://github.com/Emne-Eiji/kaeru/releases). The installer
+creates a Start Menu shortcut; the portable ZIP needs no installation. See
+[README-Windows.md](README-Windows.md) for build, CLI, autostart, and
+limitation details.
+
+### Linux (Debian/Ubuntu)
+
+#### Graphical installer (recommended)
 
 1. Download `kaeru_0.2.0-3_amd64.deb` from the
    [Releases page](https://github.com/Emne-Eiji/kaeru/releases).
@@ -74,7 +90,7 @@ frog artwork is Kaeru's original identity, used unchanged.
 The optional `kaeru-dbgsym_*.ddeb` contains debug symbols only. It is not
 needed to use Kaeru.
 
-### Terminal alternative (optional)
+#### Terminal alternative (optional)
 
 ```bash
 sudo apt install ./kaeru_0.2.0-3_amd64.deb

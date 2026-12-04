@@ -71,6 +71,12 @@ void InhibitionCoordinator::releaseAll()
     resolve(nowUtcFallback());
 }
 
+void InhibitionCoordinator::notifyResume()
+{
+    for (const BackendOrder& bo : m_backends)
+        bo.backend->onResume();
+}
+
 void InhibitionCoordinator::tick(const QDateTime& nowUtc)
 {
     m_wallNow = nowUtc;

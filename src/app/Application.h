@@ -5,6 +5,7 @@
 #include "core/AwakeDuration.h"
 #include "core/CapabilityRegistry.h"
 #include "core/FocusController.h"
+#include "core/InhibitionBackend.h"
 #include "core/InhibitionCoordinator.h"
 #include "core/ManualAwakeSession.h"
 #include "core/TimerEngine.h"
@@ -17,16 +18,15 @@
 #include <QStringList>
 #include <QTimer>
 #include <memory>
+#include <vector>
 
 namespace kaeru {
 
-class LogindPowerMonitor;
+class PowerMonitor;
 class LockMonitor;
 class Notifications;
 class AutostartBackend;
 class ThemeWatcher;
-class PortalInhibitBackend;
-class LogindInhibitBackend;
 class WorkSessionManager;
 
 class Application final : public QObject {
@@ -42,7 +42,7 @@ public:
     InhibitionCoordinator* inhibition() { return &m_inhibition; }
     FocusController* focus() const { return m_focus; }
     TimerEngine* timers() { return &m_timers; }
-    LogindPowerMonitor* powerMonitor() const { return m_powerMonitor.get(); }
+    PowerMonitor* powerMonitor() const { return m_powerMonitor.get(); }
     LockMonitor* lockMonitor() const { return m_lockMonitor.get(); }
     Notifications* notifications() const { return m_notifications.get(); }
     AutostartBackend* autostart() const { return m_autostart.get(); }
@@ -118,9 +118,8 @@ private:
     ManualAwakeSession m_manualAwake;
     FocusController* m_focus = nullptr;
 
-    std::unique_ptr<PortalInhibitBackend> m_portalBackend;
-    std::unique_ptr<LogindInhibitBackend> m_logindBackend;
-    std::unique_ptr<LogindPowerMonitor> m_powerMonitor;
+    std::vector<std::unique_ptr<InhibitionBackend>> m_backends;
+    std::unique_ptr<PowerMonitor> m_powerMonitor;
     std::unique_ptr<LockMonitor> m_lockMonitor;
     std::unique_ptr<Notifications> m_notifications;
     std::unique_ptr<AutostartBackend> m_autostart;

@@ -1,4 +1,4 @@
-#include "Notifications.h"
+#include "FreeDesktopNotifications.h"
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -9,20 +9,20 @@
 
 namespace kaeru {
 
-Notifications::Notifications(QObject* parent)
-    : QObject(parent)
+FreeDesktopNotifications::FreeDesktopNotifications(QObject* parent)
+    : Notifications(parent)
 {
     m_available = QDBusConnection::sessionBus().interface()->isServiceRegistered(
         QStringLiteral("org.freedesktop.Notifications"));
 }
 
-bool Notifications::available() const
+bool FreeDesktopNotifications::available() const
 {
     return m_available;
 }
 
-void Notifications::notify(const QString& title, const QString& body, const QString& iconName,
-                           const QString& soundName)
+void FreeDesktopNotifications::notify(const QString& title, const QString& body,
+                                     const QString& iconName, const QString& soundName)
 {
     if (!m_available)
         return;

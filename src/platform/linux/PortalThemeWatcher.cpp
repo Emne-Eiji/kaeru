@@ -1,4 +1,4 @@
-#include "ThemeWatcher.h"
+#include "PortalThemeWatcher.h"
 
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -9,8 +9,8 @@
 
 namespace kaeru {
 
-ThemeWatcher::ThemeWatcher(QObject* parent)
-    : QObject(parent)
+PortalThemeWatcher::PortalThemeWatcher(QObject* parent)
+    : ThemeWatcher(parent)
 {
     QDBusConnection session = QDBusConnection::sessionBus();
     m_available = session.connect(QStringLiteral("org.freedesktop.portal.Desktop"),

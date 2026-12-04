@@ -1,4 +1,4 @@
-#include "AutostartBackend.h"
+#include "XdgAutostartBackend.h"
 #include "app/Paths.h"
 
 #include <QDir>
@@ -8,23 +8,23 @@
 
 namespace kaeru {
 
-AutostartBackend::AutostartBackend(QObject* parent)
-    : QObject(parent)
+XdgAutostartBackend::XdgAutostartBackend(QObject* parent)
+    : AutostartBackend(parent)
 {
 }
 
-QString AutostartBackend::autostartDir() const
+QString XdgAutostartBackend::autostartDir() const
 {
     const QString configHome = Paths::configHome();
     return configHome + QStringLiteral("/autostart");
 }
 
-QString AutostartBackend::entryPath() const
+QString XdgAutostartBackend::entryPath() const
 {
     return autostartDir() + QStringLiteral("/io.github.kaeru.Kaeru.desktop");
 }
 
-bool AutostartBackend::isEnabled() const
+bool XdgAutostartBackend::isEnabled() const
 {
     return QFile::exists(entryPath());
 }

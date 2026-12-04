@@ -1,0 +1,47 @@
+#include <windows.h>
+
+// The build passes these as preprocessor definitions (see CMakeLists.txt) so
+// the resource cannot drift from PROJECT_VERSION. The fallbacks only keep the
+// file valid when opened outside a Kaeru build.
+#ifndef KAERU_VERSION_RC
+#define KAERU_VERSION_RC 0,0,0,0
+#endif
+#ifndef KAERU_VERSION_NUMBER
+#define KAERU_VERSION_NUMBER 0.0.0
+#endif
+#define KAERU_STRINGIFY2(x) #x
+#define KAERU_STRINGIFY(x) KAERU_STRINGIFY2(x)
+
+#define IDI_KAERU 101
+
+IDI_KAERU ICON "kaeru.ico"
+1 RT_MANIFEST "kaeru.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION KAERU_VERSION_RC
+ PRODUCTVERSION KAERU_VERSION_RC
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Kaeru contributors"
+            VALUE "FileDescription", "Kaeru - dependable keep awake"
+            VALUE "FileVersion", KAERU_STRINGIFY(KAERU_VERSION_NUMBER)
+            VALUE "InternalName", "kaeru"
+            VALUE "OriginalFilename", "kaeru.exe"
+            VALUE "ProductName", "Kaeru"
+            VALUE "ProductVersion", KAERU_STRINGIFY(KAERU_VERSION_NUMBER)
+            VALUE "LegalCopyright", "GPL-3.0-or-later"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
