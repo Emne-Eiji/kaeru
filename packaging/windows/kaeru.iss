@@ -2,7 +2,7 @@
 ;
 ; Compile through scripts/build-installer.ps1 so the version and staging
 ; directory are supplied from CMake and the portable deploy step has run:
-;   iscc /DAppVersion=0.3.0 /DStageDir=... /DOutputDir=... packaging\windows\kaeru.iss
+;   iscc /DAppVersion=0.3.1 /DStageDir=... /DOutputDir=... packaging\windows\kaeru.iss
 ;
 ; Design rules (see KAERU_WINDOWS_RELEASE_REPORT.md §8):
 ;   - Per-user only: no UAC, no Program Files, no machine-wide state.

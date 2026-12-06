@@ -4,8 +4,9 @@
 actual, pass/fail/not-run, evidence path, limitations. Mocked success is
 never labeled as native validation. Passing tests are not user acceptance.
 
-This document reflects **0.2.0** (Keep Awake release). Sections covering
-Focus/Work Log remain for the preserved code and future re-enablement.
+This document began as the **0.2.0** (Keep Awake release) evidence record;
+sections 9–12 add the later cross-platform and **0.3.1** evidence. Focus and
+Work Log material remains for the preserved code and future re-enablement.
 
 ## 1. Unit tests (Qt Test, offscreen, injected clocks — deterministic)
 
@@ -374,8 +375,8 @@ Fix:
 - on launch, a different running version is asked to quit and the new process
   takes over the single-instance lock;
 - `test_version` validates the helper against the configured project version;
-- `test_singleinstance` validates the outdated-instance and same-version
-  legacy-protocol takeover guards.
+- `test_singleinstance` validates older-version takeover, same-version
+  activation forwarding, and protection of a newer running instance.
 
 The existing live PID 4201 was not terminated during this diagnostic session,
 so the owner should quit it or reboot once before judging the corrected
@@ -450,3 +451,30 @@ Throwaway verification images:
 check-image resources remain present in the shared stylesheet. Windows visual
 verification remains pending; the style and resources are shared across both
 platforms.
+
+## 12. Version ordering correction (0.3.1)
+
+Kaeru 0.3.1 replaces the same-semver legacy-protocol workaround with ordinary
+version ordering. `kaeru::compareVersions()` compares numeric components and is
+shared by the single-instance takeover and the update checker.
+
+The single-instance rules are:
+
+| Running instance | Newly launched instance | Behaviour |
+|---|---|---|
+| 0.3.0 | 0.3.1 | The older instance is asked to quit; the newer instance becomes primary. |
+| 0.3.1 | 0.3.1 | Activation is forwarded; the running instance remains primary. |
+| 0.3.1 | 0.3.0 | The older launch leaves the newer primary in place and forwards activation. |
+
+Unknown or invalid running versions are left alone. No special handshake or
+legacy marker is used.
+
+Focused coverage:
+
+- `test_version` checks the configured application version and numeric ordering
+  (`0.3.0 < 0.3.1`, equality, newer, `v` prefix, shorter components, prerelease
+  suffix and invalid input).
+- `test_singleinstance` checks older-version takeover, same-version forwarding,
+  newer-version protection, unknown versions, and a failed takeover attempt.
+- `test_updates` keeps the update-check comparison and outcome coverage, now
+  backed by the shared comparator.
