@@ -19,6 +19,10 @@ public:
     // Returns false when no instance is running.
     bool activateExisting() override;
 
+    // Version/quit handshake for safe upgrades from an older running build.
+    QString runningVersion() override;
+    bool requestQuit() override;
+
 private:
     bool m_primary = false;
 };

@@ -18,6 +18,7 @@ public:
     explicit ControlService(Application* app);
 
 public slots:
+    QString Version();
     QString Status();
     QString Diagnostics();
     QString AwakeOn(double durationSeconds, const QString& mode);

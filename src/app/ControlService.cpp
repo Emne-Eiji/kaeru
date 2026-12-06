@@ -1,6 +1,7 @@
 #include "ControlService.h"
 #include "Application.h"
 #include "CommandRouter.h"
+#include "core/Version.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -30,6 +31,11 @@ ControlService::ControlService(Application* app)
     : QDBusAbstractAdaptor(app)
     , m_app(app)
 {
+}
+
+QString ControlService::Version()
+{
+    return applicationVersion();
 }
 
 QString ControlService::Status()

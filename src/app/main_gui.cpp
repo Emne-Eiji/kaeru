@@ -6,6 +6,7 @@
 #include "CliParser.h"
 #include "CommandRouter.h"
 #include "Paths.h"
+#include "core/Version.h"
 #include "platform/Platform.h"
 #include "platform/SingleInstance.h"
 #include "ui/MainWindow.h"
@@ -72,6 +73,11 @@ ControlReply handleCommand(Application* app, MainWindow* window, const QString& 
             reply.output = QStringLiteral("ERROR: command failed");
     };
 
+    if (command == QStringLiteral("__version__")) {
+        reply.ok = true;
+        reply.output = applicationVersion();
+        return reply;
+    }
     if (command == QStringLiteral("__activate__")) {
         if (window)
             window->showWindow();
@@ -130,7 +136,7 @@ ControlReply handleCommand(Application* app, MainWindow* window, const QString& 
         reply.output = QStringLiteral(
             "This feature is not part of Kaeru %1. This release focuses on "
             "dependable Keep Awake.")
-                           .arg(QStringLiteral(KAERU_VERSION));
+                           .arg(applicationVersion());
         return reply;
     }
 
@@ -153,7 +159,7 @@ int main(int argc, char* argv[])
     QApplication::setOrganizationName(QStringLiteral("Kaeru"));
     QApplication::setOrganizationDomain(QStringLiteral("io.github.kaeru"));
     QApplication::setApplicationDisplayName(QStringLiteral("Kaeru"));
-    QApplication::setApplicationVersion(QStringLiteral(KAERU_VERSION));
+    QApplication::setApplicationVersion(applicationVersion());
     QApplication::setDesktopFileName(QStringLiteral(KAERU_APP_ID));
     QApplication::setQuitOnLastWindowClosed(false);
 
@@ -174,16 +180,33 @@ int main(int argc, char* argv[])
     // before any window appears: a second launch only forwards activation.
     const auto instance = createSingleInstance();
     if (!instance->tryAcquire()) {
-        // Plain `kaeru` activates the running window; `kaeru --background`
-        // (for example a duplicate autostart) stays silent.
-        if (invocation.mode != CliInvocation::Mode::GuiBackground) {
-            if (!instance->activateExisting()) {
-                QMessageBox::warning(
-                    nullptr, QObject::tr("Kaeru"),
-                    QObject::tr("Kaeru is already running but is not responding."));
+        // If an older Kaeru survived an upgrade, ask it to quit and take over
+        // so About/CLI cannot silently report the old build's version.
+        if (instance->takeOverIfOutdated(applicationVersion())) {
+            // This process is now the primary instance; continue startup.
+        } else {
+            const QString running = instance->runningVersion();
+            if (!running.isEmpty() && running != applicationVersion()) {
+                if (invocation.mode != CliInvocation::Mode::GuiBackground) {
+                    QMessageBox::warning(
+                        nullptr, QObject::tr("Kaeru"),
+                        QObject::tr("Kaeru %1 is still running and did not exit. "
+                                    "Quit it and start Kaeru %2 again.")
+                            .arg(running, applicationVersion()));
+                }
+                return 0;
             }
+            // Plain `kaeru` activates the running window; `kaeru --background`
+            // (for example a duplicate autostart) stays silent.
+            if (invocation.mode != CliInvocation::Mode::GuiBackground) {
+                if (!instance->activateExisting()) {
+                    QMessageBox::warning(
+                        nullptr, QObject::tr("Kaeru"),
+                        QObject::tr("Kaeru is already running but is not responding."));
+                }
+            }
+            return 0;
         }
-        return 0;
     }
 
     Application kaeruApp(invocation.mode == CliInvocation::Mode::GuiBackground);

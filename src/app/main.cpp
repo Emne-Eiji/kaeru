@@ -5,6 +5,7 @@
 #include "Paths.h"
 
 #include "app/ControlService.h"
+#include "core/Version.h"
 #include "platform/Platform.h"
 #include "platform/SingleInstance.h"
 #include "ui/MainWindow.h"
@@ -15,6 +16,7 @@
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusReply>
+#include <QMessageBox>
 #include <QTimer>
 #include <iostream>
 
@@ -72,7 +74,8 @@ static int runCli(const CliInvocation& inv)
     }
     if (inv.command == QStringLiteral("focus") || inv.command == QStringLiteral("work")
         || inv.command == QStringLiteral("export") || inv.command == QStringLiteral("pause-all")) {
-        std::cout << "This feature is not part of Kaeru " << KAERU_VERSION
+        std::cout << "This feature is not part of Kaeru "
+                  << applicationVersion().toStdString()
                   << ". This release focuses on dependable Keep Awake.\n";
         return 2;
     }
@@ -136,7 +139,8 @@ int main(int argc, char* argv[])
         return 0;
     }
     if (inv.mode == CliInvocation::Mode::Version) {
-        std::cout << "kaeru " << KAERU_VERSION << " (app id " << KAERU_APP_ID << ")\n";
+        std::cout << "kaeru " << applicationVersion().toStdString()
+                  << " (app id " << KAERU_APP_ID << ")\n";
         return 0;
     }
     if (inv.mode == CliInvocation::Mode::Command)
@@ -153,9 +157,25 @@ int main(int argc, char* argv[])
 
     const auto instance = createSingleInstance();
     if (!instance->tryAcquire()) {
-        // Another instance owns the bus name: forward and exit (spec §7).
-        instance->activateExisting();
-        return 0;
+        // If an older Kaeru survived an upgrade, ask it to quit and take over
+        // so the About/CLI version cannot silently belong to the old build.
+        if (instance->takeOverIfOutdated(applicationVersion())) {
+            // This process is now the primary instance; continue startup.
+        } else {
+            const QString running = instance->runningVersion();
+            if (!running.isEmpty() && running != applicationVersion()) {
+                if (inv.mode != CliInvocation::Mode::GuiBackground) {
+                    QMessageBox::warning(nullptr, QObject::tr("Kaeru"),
+                        QObject::tr("Kaeru %1 is still running and did not exit. "
+                                    "Quit it and start Kaeru %2 again.")
+                            .arg(running, applicationVersion()));
+                }
+                return 0;
+            }
+            // Same version (or unqueryable): forward activation (spec §7).
+            instance->activateExisting();
+            return 0;
+        }
     }
 
     // Autostart entry: "--background --awake-on-login" starts silently and

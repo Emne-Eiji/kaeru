@@ -3,6 +3,7 @@
 // GUI and CLI share the same command handlers and state.
 #include "CliParser.h"
 #include "Paths.h"
+#include "core/Version.h"
 #include "platform/Platform.h"
 #include "platform/SingleInstance.h"
 
@@ -54,7 +55,8 @@ int main(int argc, char* argv[])
         return 0;
     }
     if (invocation.mode == CliInvocation::Mode::Version) {
-        std::cout << "kaeru " << KAERU_VERSION << " (app id " << KAERU_APP_ID << ")\n";
+        std::cout << "kaeru " << applicationVersion().toStdString()
+                  << " (app id " << KAERU_APP_ID << ")\n";
         return 0;
     }
     if (invocation.mode != CliInvocation::Mode::Command) {

@@ -96,6 +96,31 @@ bool WindowsSingleInstance::activateExisting()
     return false;
 }
 
+QString WindowsSingleInstance::runningVersion()
+{
+    ControlReply reply;
+    if (sendCommand(QStringLiteral("__version__"), {}, {}, &reply, 1000) && reply.ok)
+        return reply.output.trimmed();
+
+    // Older builds have no __version__ command; status --json carries it.
+    QVariantMap options;
+    options.insert(QStringLiteral("json"), true);
+    ControlReply status;
+    if (sendCommand(QStringLiteral("status"), { QStringLiteral("--json") },
+                    options, &status, 1000)
+        && status.ok) {
+        const QJsonDocument document = QJsonDocument::fromJson(status.output.toUtf8());
+        if (document.isObject())
+            return document.object().value(QStringLiteral("version")).toString();
+    }
+    return QString();
+}
+
+bool WindowsSingleInstance::requestQuit()
+{
+    return sendCommand(QStringLiteral("quit"), {}, {}, nullptr, 1500);
+}
+
 void WindowsSingleInstance::onNewConnection()
 {
     while (QLocalSocket* socket = m_server->nextPendingConnection()) {
