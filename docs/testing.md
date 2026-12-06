@@ -374,7 +374,8 @@ Fix:
 - on launch, a different running version is asked to quit and the new process
   takes over the single-instance lock;
 - `test_version` validates the helper against the configured project version;
-- `test_singleinstance` validates the outdated-instance takeover guard.
+- `test_singleinstance` validates the outdated-instance and same-version
+  legacy-protocol takeover guards.
 
 The existing live PID 4201 was not terminated during this diagnostic session,
 so the owner should quit it or reboot once before judging the corrected
