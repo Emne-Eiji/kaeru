@@ -1,6 +1,7 @@
 # Build artifacts
 build/
 build-win/
+build-stageb/
 Testing/
 *.o
 *.a
