@@ -24,6 +24,23 @@ private slots:
         QVERIFY(qss.contains(QStringLiteral("QHeaderView::section")));
     }
 
+    void checkboxIndicatorsAreExplicitlyStyled()
+    {
+        Theme::instance().apply(QStringLiteral("light"), ColorScheme::Light);
+        const QString qss = qApp->styleSheet();
+        QVERIFY(qss.contains(QStringLiteral("QCheckBox::indicator:unchecked")));
+        QVERIFY(qss.contains(QStringLiteral("QCheckBox::indicator:checked")));
+        QVERIFY(qss.contains(QStringLiteral("QCheckBox::indicator:unchecked:disabled")));
+        QVERIFY(qss.contains(QStringLiteral("QCheckBox::indicator:checked:disabled")));
+        QVERIFY(qss.contains(QStringLiteral("url(:/icons/check.png)")));
+        QVERIFY(qss.contains(QStringLiteral("url(:/icons/check-disabled.png)")));
+
+        Theme::instance().apply(QStringLiteral("dark"), ColorScheme::Dark);
+        const QString darkQss = qApp->styleSheet();
+        QVERIFY(darkQss.contains(QStringLiteral("QCheckBox::indicator:checked")));
+        QVERIFY(darkQss.contains(QStringLiteral("url(:/icons/check.png)")));
+    }
+
     void lightAppliesPalette()
     {
         Theme::instance().apply(QStringLiteral("light"), ColorScheme::Dark);

@@ -170,6 +170,8 @@ endforeach()
 qt_add_resources(kaeru_ui RESOURCES_PREFIX "/" PREFIX "/" BASE resources
   FILES
   ${KAERU_FROG_PNGS}
+  resources/icons/check.png
+  resources/icons/check-disabled.png
 )
 
 if(WIN32)
