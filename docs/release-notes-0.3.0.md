@@ -14,6 +14,11 @@ adapters for their respective desktop integrations.
 - Starting a newer Kaeru while an older build is still running now asks the
   old instance to quit and takes over cleanly, so the About/CLI version
   cannot silently belong to a stale process after an upgrade.
+- The About update check now distinguishes a newer release, being up to date,
+  having no published stable release, and a check failure. It does not claim
+  “up to date” when no published stable release exists.
+- Checkboxes now have visible unchecked boundaries, checked marks, disabled
+  distinction and keyboard focus in both light and dark themes.
 - Native Windows x64 port: documented Windows power requests, suspend/resume
   handling, WTS lock observation, named-mutex single instance with a local
   command pipe, per-user HKCU autostart with `StartupApproved` repair, tray
@@ -53,7 +58,7 @@ SmartScreen warnings are expected.
 Linux:
 
 - `kaeru_0.3.0_amd64.deb` — SHA-256
-  `802af12eb66b0e84b325951535dc3be4914285d3e423ed380608981965289328`
+  `9c67a4d4400b1fcbe9fe3f99d8a93df99dc7b2c63e699f47fa53c7535495d1cd`
 
 Windows (pre-integration build; must be regenerated for publication):
 
