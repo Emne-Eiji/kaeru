@@ -13,9 +13,17 @@ content is committed locally as `3f524f7`. The binaries therefore correspond to
 `cda95a2` plus `3f524f7`, not to `cda95a2` alone. At validation time `3f524f7`
 was local-only; no push, tag, release, upload, or version change was performed.
 
-**Verdict:** ready for owner review. Every required check that could be
+> **Stage B.1 correction — 6 December 2026:** The legacy marker was hardened
+> after review. The Stage B artifacts in `dist/0.3.0/windows-final/` were built
+> with the earlier marker and are historical evidence only. They must not be
+> treated as final 0.3.0 Windows release artifacts. Rebuild and revalidate on
+> Windows 11 from the Stage B.1 commit before publication.
+
+**Stage B verdict:** ready for owner review. Every required check that could be
 exercised on the available hardware passed. The remaining gaps are listed under
 [Not tested or blocked](#not-tested-or-blocked) and are not claimed as verified.
+The Stage B.1 correction requires a fresh Windows rebuild and runtime pass;
+Linux unit tests do not replace that validation.
 
 ## Environment
 
@@ -108,17 +116,22 @@ command. Its version is discovered through the compatibility fallback
 prebuild exited 0 while the old process remained primary, because both binaries
 reported the same version.
 
-The correction marks a successful fallback query as a legacy protocol and only
-then allows a same-version takeover:
+The correction identifies the legacy protocol only from the exact unknown-command
+response and then allows a same-version takeover:
 
 - `SingleInstance::runningVersionIsLegacy()` defaults to `false`, so Linux and
   other platforms are unchanged.
-- `WindowsSingleInstance::runningVersion()` sets the marker when it had to use
-  the fallback.
+- `WindowsSingleInstance::runningVersion()` sets the marker only when the
+  `__version__` probe receives `ok=false`, exit code 2 and the exact
+  `ERROR: unknown command '__version__'` text. Connection failures, timeouts,
+  malformed replies and other command errors do not set it.
+- The `status --json` fallback may still recover a version from a legacy
+  process, but a successful fallback does not itself mark the process legacy.
 - `takeOverIfOutdated()` still leaves a modern same-version instance alone, but
-  asks a same-version legacy instance to quit and takes over.
-- `test_singleinstance` adds `takesOverSameVersionLegacyBuild` and keeps the
-  existing same-version/unknown-version guards.
+  asks a recognized same-version legacy instance to quit and takes over.
+- `test_singleinstance` adds `takesOverSameVersionLegacyBuild`, exact-reply
+  classifier cases, and transport-failure/fallback separation tests; it keeps
+  the existing same-version/unknown-version guards.
 
 Live evidence: the installed prebuild (SHA-256
 `ea4fba18b9c4f1fc9feb92bada9a1b474f50c930824f370614ab58f5118ad463`)

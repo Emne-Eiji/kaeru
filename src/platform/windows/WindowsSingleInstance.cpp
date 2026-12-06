@@ -1,5 +1,6 @@
 #include "WindowsSingleInstance.h"
 #include "WindowsUtil.h"
+#include "platform/VersionQuery.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -98,31 +99,19 @@ bool WindowsSingleInstance::activateExisting()
 
 QString WindowsSingleInstance::runningVersion()
 {
-    m_versionFallbackUsed = false;
-    ControlReply reply;
-    if (sendCommand(QStringLiteral("__version__"), {}, {}, &reply, 1000) && reply.ok)
-        return reply.output.trimmed();
-
-    // Older builds have no __version__ command; status --json carries it. The
-    // fallback is also the build marker: two builds with the same version but
-    // different control protocols are still different builds.
-    m_versionFallbackUsed = true;
-    QVariantMap options;
-    options.insert(QStringLiteral("json"), true);
-    ControlReply status;
-    if (sendCommand(QStringLiteral("status"), { QStringLiteral("--json") },
-                    options, &status, 1000)
-        && status.ok) {
-        const QJsonDocument document = QJsonDocument::fromJson(status.output.toUtf8());
-        if (document.isObject())
-            return document.object().value(QStringLiteral("version")).toString();
-    }
-    return QString();
+    m_legacyVersionProtocol = false;
+    const VersionQueryResult result = queryRunningVersion(
+        [this](const QString& command, const QStringList& operands,
+               const QVariantMap& options, ControlReply* reply, int timeoutMs) {
+            return sendCommand(command, operands, options, reply, timeoutMs);
+        });
+    m_legacyVersionProtocol = result.legacy;
+    return result.version;
 }
 
 bool WindowsSingleInstance::runningVersionIsLegacy() const
 {
-    return m_versionFallbackUsed;
+    return m_legacyVersionProtocol;
 }
 
 bool WindowsSingleInstance::requestQuit()
