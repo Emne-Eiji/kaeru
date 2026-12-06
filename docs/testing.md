@@ -281,17 +281,18 @@ CMake 3.22.1. The validation host has no sudo access.
 
 ```bash
 cmake -S "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru" \
-      -B /tmp/opencode/kaeru-build-0.3.0 -DCMAKE_BUILD_TYPE=Release
-cmake --build /tmp/opencode/kaeru-build-0.3.0 -j"$(nproc)"
-ctest --test-dir /tmp/opencode/kaeru-build-0.3.0 --output-on-failure -j"$(nproc)"
+      -B /tmp/opencode/kaeru-fix-build -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/opencode/kaeru-fix-build -j"$(nproc)"
+ctest --test-dir /tmp/opencode/kaeru-fix-build --output-on-failure -j"$(nproc)"
 ```
 
 Results:
 
 - build exit `0`;
 - **0 compiler warnings**;
-- **20/20 tests passed**;
-- `/tmp/opencode/kaeru-build-0.3.0/kaeru --version` prints
+- **22/22 tests passed** (the 20 existing suites plus `test_version` and
+  `test_singleinstance`);
+- `/tmp/opencode/kaeru-fix-build/kaeru --version` prints
   `kaeru 0.3.0 (app id io.github.kaeru.Kaeru)`.
 
 ### Debian package
@@ -317,7 +318,7 @@ Results:
   user is not root;
 - extracted `/usr/bin/kaeru --version` prints `kaeru 0.3.0`;
 - package SHA-256:
-  `4abf02c5e52c5120d339c4e389c30e630f090efc14ab3c3eb1fb7f95466c6d09`.
+  `802af12eb66b0e84b325951535dc3be4914285d3e423ed380608981965289328`.
 
 Actual installation, upgrade, removal, and reinstallation remain pending owner
 testing because the agent has no privileged access.
@@ -342,3 +343,39 @@ background instance; the isolated session’s portal/FUSE setup was incomplete.
 This is recorded as inconclusive, not as a product failure. The earlier
 installed 0.2.0-3 CLI/single-instance evidence and the 0.3.0 unit tests remain
 the available evidence.
+
+## 10. About page version mismatch (0.3.0 package)
+
+The owner observed the installed 0.3.0 package launch a GUI whose About page
+reported 0.2.0 while `kaeru --version` reported 0.3.0.
+
+Investigation on 6 December 2026:
+
+- `dpkg-query` reported `kaeru 0.3.0`.
+- `/usr/bin/kaeru --version` reported `kaeru 0.3.0`.
+- The D-Bus `io.github.kaeru.Kaeru` owner was PID 4201.
+- `readlink /proc/4201/exe` returned `/usr/bin/kaeru (deleted)`.
+- `/proc/4201/exe --version` reported `kaeru 0.2.0`.
+- The process started Sat 5 December 2026, before the 0.3.0 package
+  installation; it was the old autostart instance that survived the upgrade.
+- The About page source uses the single `applicationVersion()` helper; it had
+  no independent version string.
+
+Root cause: the old 0.2.0 process still owned the single-instance name, so a
+new 0.3.0 launch forwarded activation to the old GUI. The About page was
+correctly reporting the version of the process that was actually running.
+
+Fix:
+
+- all user-visible version surfaces now use `kaeru::applicationVersion()`
+  (`src/core/Version.h`);
+- a running instance can report its version (`ControlService::Version` on
+  Linux; `__version__` over the Windows control pipe);
+- on launch, a different running version is asked to quit and the new process
+  takes over the single-instance lock;
+- `test_version` validates the helper against the configured project version;
+- `test_singleinstance` validates the outdated-instance takeover guard.
+
+The existing live PID 4201 was not terminated during this diagnostic session,
+so the owner should quit it or reboot once before judging the corrected
+package’s About display.

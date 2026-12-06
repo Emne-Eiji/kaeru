@@ -25,6 +25,8 @@ All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; 
 - Added Windows power-monitor failure detail to suspend/resume diagnostics.
 - Corrected the Windows CLI so `status` and `diagnostics` honour `--json` and otherwise print the human-readable result.
 - Implemented the Windows notification's "Play a sound" option using the standard Windows notification beep.
+- Centralized the application version in `kaeru::applicationVersion()` so About, CLI, status and the control service cannot diverge.
+- Added a cross-platform outdated-instance takeover: launching a newer build asks an older running instance to quit and then becomes primary, preventing an upgrade from silently showing the old version in About.
 - Aligned the application, Debian package, AppStream, manpage and current documentation on version 0.3.0.
 
 ### Known Windows limitations

@@ -11,6 +11,9 @@ adapters for their respective desktop integrations.
 
 - Linux retains the accepted 0.2.0-3 behaviour: menu-based GNOME tray
   interaction, the `Kaeru` duration submenu, and no redundant tray off action.
+- Starting a newer Kaeru while an older build is still running now asks the
+  old instance to quit and takes over cleanly, so the About/CLI version
+  cannot silently belong to a stale process after an upgrade.
 - Native Windows x64 port: documented Windows power requests, suspend/resume
   handling, WTS lock observation, named-mutex single instance with a local
   command pipe, per-user HKCU autostart with `StartupApproved` repair, tray
@@ -50,7 +53,7 @@ SmartScreen warnings are expected.
 Linux:
 
 - `kaeru_0.3.0_amd64.deb` — SHA-256
-  `4abf02c5e52c5120d339c4e389c30e630f090efc14ab3c3eb1fb7f95466c6d09`
+  `802af12eb66b0e84b325951535dc3be4914285d3e423ed380608981965289328`
 
 Windows (pre-integration build; must be regenerated for publication):
 

@@ -115,6 +115,11 @@ it. **Turn off Keep Awake** releases the inhibition immediately.
 The last selected duration is reused whenever the tray status item starts a
 new session. Turning Keep Awake off does not erase that choice.
 
+After an upgrade, starting the newer Kaeru asks an older running instance to
+quit and then becomes primary. This prevents the About page or CLI from
+silently reporting the version of a stale process left over from the previous
+installation.
+
 ### Tray
 
 The tray menu is intentionally compact:
