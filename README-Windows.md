@@ -128,7 +128,7 @@ An unsigned build triggers SmartScreen.
 ## Verification notes
 
 See [docs/windows-validation.md](docs/windows-validation.md) for the recorded
-build/test evidence and the remaining Windows 11 checklist.
+Stage B Windows 11 build/test evidence and the known limitations.
 
 - `powercfg /requests` in an elevated prompt shows Kaeru's active power
   request and its reason string.
