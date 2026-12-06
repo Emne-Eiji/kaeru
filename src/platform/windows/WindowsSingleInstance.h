@@ -24,7 +24,6 @@ public:
     bool tryAcquire() override;
     bool activateExisting() override;
     QString runningVersion() override;
-    bool runningVersionIsLegacy() const override;
     bool requestQuit() override;
     bool sendCommand(const QString& command, const QStringList& operands,
                      const QVariantMap& options, ControlReply* reply,
@@ -39,7 +38,6 @@ private:
     HANDLE m_mutex = nullptr;
     QLocalServer* m_server = nullptr;
     bool m_primary = false;
-    bool m_legacyVersionProtocol = false;
 };
 
 } // namespace kaeru

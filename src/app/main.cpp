@@ -163,7 +163,8 @@ int main(int argc, char* argv[])
             // This process is now the primary instance; continue startup.
         } else {
             const QString running = instance->runningVersion();
-            if (!running.isEmpty() && running != applicationVersion()) {
+            if (!running.isEmpty()
+                && compareVersions(running, applicationVersion()) < 0) {
                 if (inv.mode != CliInvocation::Mode::GuiBackground) {
                     QMessageBox::warning(nullptr, QObject::tr("Kaeru"),
                         QObject::tr("Kaeru %1 is still running and did not exit. "

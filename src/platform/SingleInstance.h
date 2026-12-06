@@ -3,6 +3,8 @@
 // plus QLocalServer. A second launch forwards commands or activates the
 // running instance, then exits.
 #pragma once
+#include "core/Version.h"
+
 #include <QElapsedTimer>
 #include <QObject>
 #include <QString>
@@ -44,25 +46,19 @@ public:
     // instance could not report a version (for example an older build).
     virtual QString runningVersion() { return QString(); }
 
-    // True when the last runningVersion() query used a compatibility fallback
-    // because the running instance predates the explicit version handshake.
-    // A same-version legacy instance must still be replaced after an in-place
-    // upgrade; otherwise the new binary exits and the old build keeps serving.
-    virtual bool runningVersionIsLegacy() const { return false; }
-
     // Asks the running instance to quit gracefully. Returns false when the
     // request could not be delivered.
     virtual bool requestQuit() { return false; }
 
-    // If a different Kaeru version owns the instance lock, ask it to quit,
-    // wait for the lock, and become the primary instance. Returns true when
-    // this process took over; false when no takeover was needed or possible.
+    // If an older Kaeru version owns the instance lock, ask it to quit, wait
+    // for the lock, and become the primary instance. A same-version or newer
+    // running instance keeps the lock; unknown versions are left alone.
+    // Returns true when this process took over; false when no takeover was
+    // needed or possible.
     bool takeOverIfOutdated(const QString& currentVersion, int timeoutMs = 5000)
     {
         const QString running = runningVersion();
-        if (running.isEmpty())
-            return false;
-        if (running == currentVersion && !runningVersionIsLegacy())
+        if (running.isEmpty() || compareVersions(running, currentVersion) >= 0)
             return false;
         requestQuit();
         QElapsedTimer timer;
