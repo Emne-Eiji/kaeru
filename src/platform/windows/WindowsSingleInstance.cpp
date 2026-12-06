@@ -98,11 +98,15 @@ bool WindowsSingleInstance::activateExisting()
 
 QString WindowsSingleInstance::runningVersion()
 {
+    m_versionFallbackUsed = false;
     ControlReply reply;
     if (sendCommand(QStringLiteral("__version__"), {}, {}, &reply, 1000) && reply.ok)
         return reply.output.trimmed();
 
-    // Older builds have no __version__ command; status --json carries it.
+    // Older builds have no __version__ command; status --json carries it. The
+    // fallback is also the build marker: two builds with the same version but
+    // different control protocols are still different builds.
+    m_versionFallbackUsed = true;
     QVariantMap options;
     options.insert(QStringLiteral("json"), true);
     ControlReply status;
@@ -114,6 +118,11 @@ QString WindowsSingleInstance::runningVersion()
             return document.object().value(QStringLiteral("version")).toString();
     }
     return QString();
+}
+
+bool WindowsSingleInstance::runningVersionIsLegacy() const
+{
+    return m_versionFallbackUsed;
 }
 
 bool WindowsSingleInstance::requestQuit()
