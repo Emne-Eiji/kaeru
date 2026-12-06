@@ -10,6 +10,7 @@
 
 #include "WorkSessionManager.h"
 #include "core/NotifyPolicy.h"
+#include "core/Version.h"
 #include "storage/Migrations.h"
 
 #include <QCoreApplication>
@@ -507,7 +508,7 @@ QVariantMap Application::statusJson() const
 {
     QVariantMap m;
     m[QStringLiteral("app")] = QStringLiteral("kaeru");
-    m[QStringLiteral("version")] = QStringLiteral(KAERU_VERSION);
+    m[QStringLiteral("version")] = applicationVersion();
     m[QStringLiteral("modules")] = m_state.toJson();
     m[QStringLiteral("keepAwake")] = awakeState().toJson();
 
@@ -536,7 +537,7 @@ QVariantMap Application::statusJson() const
 QVariantMap Application::diagnosticsJson() const
 {
     QVariantMap m;
-    m[QStringLiteral("version")] = QStringLiteral(KAERU_VERSION);
+    m[QStringLiteral("version")] = applicationVersion();
     m[QStringLiteral("capabilities")] = m_capabilities.toJson();
     m[QStringLiteral("keepAwake")] = awakeState().toJson();
 

@@ -222,13 +222,22 @@ if(WIN32)
     file(COPY "${KAERU_QOFFSCREEN_PLUGIN}" DESTINATION "${CMAKE_BINARY_DIR}/platforms")
   endif()
 endif()
-set(KAERU_TESTS clocks registry coordinator timerengine focus worklog storage csv cliparser notify workmanager reports traystate manualawake icons awakeduration settings updates theme windowgeometry)
+set(KAERU_TESTS clocks registry coordinator timerengine focus worklog storage csv cliparser notify workmanager reports traystate manualawake icons awakeduration settings updates theme windowgeometry version singleinstance)
 if(WIN32)
   list(APPEND KAERU_TESTS autostart)
 endif()
 foreach(t IN ITEMS ${KAERU_TESTS})
   add_executable(test_${t} tests/unit/test_${t}.cpp)
-  if(t STREQUAL "autostart")
+  if(t STREQUAL "version")
+    # Ensure the single version helper matches the configured project version.
+    target_link_libraries(test_${t} PRIVATE kaeru_core Qt6::Test)
+    target_compile_definitions(test_version PRIVATE
+      KAERU_TEST_EXPECTED_VERSION="${PROJECT_VERSION}")
+  elseif(t STREQUAL "singleinstance")
+    # The takeover guard is header-only but uses the platform interface and
+    # the shared app-provided path helpers.
+    target_link_libraries(test_${t} PRIVATE kaeru_platform kaeru_app Qt6::Test)
+  elseif(t STREQUAL "autostart")
     # Registry/autostart tests need the platform adapter, not the whole UI.
     target_link_libraries(test_${t} PRIVATE kaeru_platform Qt6::Test)
   else()

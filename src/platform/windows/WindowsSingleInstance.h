@@ -23,6 +23,8 @@ public:
 
     bool tryAcquire() override;
     bool activateExisting() override;
+    QString runningVersion() override;
+    bool requestQuit() override;
     bool sendCommand(const QString& command, const QStringList& operands,
                      const QVariantMap& options, ControlReply* reply,
                      int timeoutMs = 5000) override;

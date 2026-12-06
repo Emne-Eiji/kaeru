@@ -1,6 +1,7 @@
 #include "AboutPage.h"
 
 #include "app/UpdateChecker.h"
+#include "core/Version.h"
 #include "ui/Icons.h"
 
 #include <QDesktopServices>
@@ -74,7 +75,7 @@ AboutPage::AboutPage(Application* app, QWidget* parent)
     auto* tagline = new QLabel(tr("Keep your computer awake on request."), identity);
     tagline->setObjectName(QStringLiteral("CardTitle"));
     textColumn->addWidget(tagline);
-    auto* version = new QLabel(tr("Version %1").arg(QStringLiteral(KAERU_VERSION)), identity);
+    auto* version = new QLabel(tr("Version %1").arg(applicationVersion()), identity);
     version->setObjectName(QStringLiteral("Subtle"));
     version->setTextInteractionFlags(Qt::TextSelectableByMouse);
     textColumn->addWidget(version);
@@ -206,7 +207,7 @@ void AboutPage::checkForUpdates()
     m_checkButton->setText(tr("Checking…"));
     m_updateStatus->setText(tr("Checking the official GitHub Releases page…"));
     m_releaseLink->setVisible(false);
-    m_updates->check(QStringLiteral(KAERU_VERSION));
+    m_updates->check(applicationVersion());
 }
 
 void AboutPage::onUpdateCheckFinished(const UpdateChecker::Result& result)
