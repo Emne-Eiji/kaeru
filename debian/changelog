@@ -13,6 +13,11 @@ kaeru (0.3.0) unstable; urgency=medium
   * Centralize the application version and make a new launch replace an older
     running instance, so an upgrade cannot silently leave About/CLI reporting
     the previous version.
+  * Report update checks as four distinct states: newer release, up to date,
+    no published stable release, or check failure. Drafts and prereleases are
+    not treated as published releases.
+  * Make unchecked, checked, disabled and focused checkboxes clearly visible
+    in both light and dark themes.
   * Align application, package, AppStream and manpage versions on 0.3.0.
 
  -- Kaeru Maintainers <kaeru@users.noreply.github.com>  Fri, 04 Dec 2026 15:30:00 -0500

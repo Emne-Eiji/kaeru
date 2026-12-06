@@ -318,7 +318,7 @@ Results:
   user is not root;
 - extracted `/usr/bin/kaeru --version` prints `kaeru 0.3.0`;
 - package SHA-256:
-  `802af12eb66b0e84b325951535dc3be4914285d3e423ed380608981965289328`.
+  `9c67a4d4400b1fcbe9fe3f99d8a93df99dc7b2c63e699f47fa53c7535495d1cd`.
 
 Actual installation, upgrade, removal, and reinstallation remain pending owner
 testing because the agent has no privileged access.
@@ -379,3 +379,73 @@ Fix:
 The existing live PID 4201 was not terminated during this diagnostic session,
 so the owner should quit it or reboot once before judging the corrected
 package’s About display.
+
+## 11. Update-check and checkbox UI repairs
+
+### Update check
+
+The About update check now queries the GitHub releases list:
+
+```text
+https://api.github.com/repos/Emne-Eiji/kaeru/releases?per_page=30
+```
+
+Policy: drafts and prereleases are ignored; only a published, non-draft,
+non-prerelease release can drive update advice. An empty list or a list with
+only drafts/prereleases is a successful **NoReleases** result, not an unknown
+or error state.
+
+Four outcomes are covered:
+
+| Situation | Outcome | Message |
+|---|---|---|
+| Successful response, no eligible release | `NoReleases` | “No published releases are available yet.” |
+| Eligible release, same/newer installed | `UpToDate` | “You're up to date.” |
+| Eligible release newer than installed | `UpdateAvailable` | “A newer version is available: X (you have Y).” plus release link |
+| HTTP, network, timeout or malformed response | `Error` | “Couldn't check for updates. Try again.” |
+
+Live validation on 6 December 2026: the real endpoint returned HTTP 200 with
+one prerelease (`v0.2.0-3`) and no published stable release. The checker
+classified it as `NoReleases`, message
+“No published releases are available yet.”, detail
+“No published stable release was found; drafts and prereleases are ignored by
+policy.”
+
+The failure path is covered by `test_updates` through HTTP status (403, 404,
+500), malformed JSON, malformed release entries and unexpected array values.
+No GitHub release or tag was created for testing.
+
+### Checkbox visibility
+
+The shared checkbox style now defines:
+
+- a visible border and background for unchecked indicators;
+- a white check image on the accent background when checked;
+- a dashed border and muted check image when disabled;
+- an accent focus border and row highlight for keyboard focus.
+
+The indicator style is applied in the shared `Theme::styleSheet()` QSS, so all
+checkboxes in all pages inherit it. Radio buttons were inspected as sharing
+the generic `QCheckBox, QRadioButton` base rule; no radio-specific change was
+made beyond the existing shared rule.
+
+Offscreen rendering with the real `Theme` stylesheet confirmed:
+
+- light and dark unchecked boxes have a visible boundary;
+- checked boxes show a clear check mark;
+- disabled boxes use a dashed boundary and muted check;
+- the focused checkbox shows an accent outline.
+
+Throwaway verification images:
+
+```text
+/tmp/opencode/checkbox-light-before.png   (defect reproduction)
+/tmp/opencode/checkbox-dark-before.png    (defect reproduction)
+/tmp/opencode/checkbox-light-final.png
+/tmp/opencode/checkbox-dark-final.png
+```
+
+`test_theme` now asserts that the explicit checkbox indicator rules and both
+check-image resources remain present in the shared stylesheet. Windows visual
+verification remains pending; the style and resources are shared across both
+platforms.

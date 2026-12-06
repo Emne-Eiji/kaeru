@@ -27,6 +27,8 @@ All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; 
 - Implemented the Windows notification's "Play a sound" option using the standard Windows notification beep.
 - Centralized the application version in `kaeru::applicationVersion()` so About, CLI, status and the control service cannot diverge.
 - Added a cross-platform outdated-instance takeover: launching a newer build asks an older running instance to quit and then becomes primary, preventing an upgrade from silently showing the old version in About.
+- Reworked the update check to use the GitHub releases list and report four distinct outcomes: newer version available, already up to date, no published stable releases, and request/API failure. Drafts and prereleases remain outside the published-release policy.
+- Added explicit shared checkbox indicator styling with visible unchecked boundaries, checked marks, disabled distinction and keyboard focus in both light and dark themes.
 - Aligned the application, Debian package, AppStream, manpage and current documentation on version 0.3.0.
 
 ### Known Windows limitations
