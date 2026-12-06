@@ -34,6 +34,14 @@
     <display_length compare="ge">600</display_length>
   </requires>
   <releases>
+    <release version="0.3.1" date="2026-12-06">
+      <description>
+        <p>First integrated cross-platform release candidate. Uses ordinary
+        semantic version ordering for single-instance upgrades: a newer build
+        replaces an older running instance, the same version forwards
+        activation, and an older launch does not replace a newer primary.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-04">
       <description>
         <p>Unified cross-platform release with the accepted Linux tray

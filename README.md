@@ -15,9 +15,9 @@ synthesized input activity. It uses the desktop's own inhibition mechanisms —
 documented Windows power requests on Windows — instead of changing global
 power settings.
 
-Current source release candidate: **Kaeru 0.3.0** for Windows x64 and Linux
+Current source release candidate: **Kaeru 0.3.1** for Windows x64 and Linux
 amd64. The latest published release remains **0.2.0-3** until the owner
-publishes 0.3.0. See [Releases](https://github.com/Emne-Eiji/kaeru/releases).
+publishes 0.3.1. See [Releases](https://github.com/Emne-Eiji/kaeru/releases).
 
 > **Windows:** this repository contains the native Windows port (Qt 6 +
 > power requests, tray app, per-user autostart, console companion). See
@@ -72,8 +72,8 @@ same shared pages and the native Windows tray menu.
 
 ### Windows
 
-Download `kaeru-0.3.0-windows-x64-setup.exe` (per-user installer) or
-`kaeru-0.3.0-windows-x64-portable.zip` from the
+Download `kaeru-0.3.1-windows-x64-setup.exe` (per-user installer) or
+`kaeru-0.3.1-windows-x64-portable.zip` from the
 [Releases page](https://github.com/Emne-Eiji/kaeru/releases). The installer
 creates a Start Menu shortcut; the portable ZIP needs no installation. See
 [README-Windows.md](README-Windows.md) for build, CLI, autostart, and
@@ -83,7 +83,7 @@ limitation details.
 
 #### Graphical installer (recommended)
 
-1. Download `kaeru_0.3.0_amd64.deb` from the
+1. Download `kaeru_0.3.1_amd64.deb` from the
    [Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 2. Open the downloaded file in your file manager.
 3. Choose **Install** in your distribution's package installer and
@@ -96,7 +96,7 @@ needed to use Kaeru.
 #### Terminal alternative (optional)
 
 ```bash
-sudo apt install ./kaeru_0.3.0_amd64.deb
+sudo apt install ./kaeru_0.3.1_amd64.deb
 ```
 
 A desktop with Qt 6 is required. `xdg-desktop-portal` is recommended; Kaeru
@@ -115,10 +115,11 @@ it. **Turn off Keep Awake** releases the inhibition immediately.
 The last selected duration is reused whenever the tray status item starts a
 new session. Turning Keep Awake off does not erase that choice.
 
-After an upgrade, starting the newer Kaeru asks an older running instance to
-quit and then becomes primary. This prevents the About page or CLI from
-silently reporting the version of a stale process left over from the previous
-installation.
+After an upgrade, starting a newer Kaeru asks an older running instance to
+quit and then becomes primary. A same-version launch forwards activation to
+the running instance, and an older launch does not displace a newer primary.
+This prevents the About page or CLI from silently reporting the version of a
+stale process left over from the previous installation.
 
 ### Tray
 
@@ -170,7 +171,7 @@ kaeru diagnostics --json
 
 | Item | Status |
 |---|---|
-| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.0 source builds and automated tests pass; installed-package validation is pending owner testing |
+| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.1 source builds and automated tests pass; installed-package validation is pending owner testing |
 | Debian/Ubuntu `.deb` build on that environment | Package build and metadata checks performed; installation/removal remains owner-verified |
 | Windows 11 x64 | Owner-reported daily use; Windows build and 21/21 unit tests recorded before this integration pass |
 | Windows 10 22H2/21H2 | Not verified |
@@ -206,8 +207,8 @@ test boundaries.
   warnings are expected.
 - Native WinRT toast notifications are not implemented; Windows uses tray
   notifications and the standard notification beep when sound is enabled.
-- The current published release remains 0.2.0-3 until 0.3.0 is approved and
-  published; `Check for Updates` must not claim that 0.3.0 is published
+- The current published release remains 0.2.0-3 until 0.3.1 is approved and
+  published; `Check for Updates` must not claim that 0.3.1 is published
   before that happens.
 
 ## License and acknowledgements
@@ -233,7 +234,7 @@ welcome through issues and pull requests; repository conventions are in
 
 - [Testing and acceptance evidence](docs/testing.md)
 - [Windows validation record](docs/windows-validation.md)
-- [0.3.0 release notes (draft)](docs/release-notes-0.3.0.md)
+- [0.3.1 release notes (draft)](docs/release-notes-0.3.1.md)
 - [Legacy materials archive](docs/legacy/README.md)
 - [Technical architecture](docs/handoff/KAERU_TECHNICAL_ARCHITECTURE.md)
 - [Open issues and limitations](docs/handoff/KAERU_OPEN_ISSUES.md)

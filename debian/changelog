@@ -1,3 +1,17 @@
+kaeru (0.3.1) unstable; urgency=medium
+
+  * Prepare the first integrated cross-platform release.
+  * Remove the same-version legacy-protocol detection introduced to
+    distinguish two 0.3.0 builds. Correct version ordering now handles
+    upgrades: a newer build replaces an older running instance, an equal
+    version forwards activation, and an older launch never replaces a newer
+    primary.
+  * Centralize version comparison in kaeru::compareVersions() and reuse it
+    for the update checker and single-instance takeover.
+  * Align application, package, AppStream and manpage versions on 0.3.1.
+
+ -- Kaeru Maintainers <kaeru@users.noreply.github.com>  Sun, 06 Dec 2026 18:00:00 -0500
+
 kaeru (0.3.0) unstable; urgency=medium
 
   * Unified cross-platform 0.3.0 release: one shared Qt 6 application with

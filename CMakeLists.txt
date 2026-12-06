@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(kaeru VERSION 0.3.0 LANGUAGES CXX DESCRIPTION "Kaeru - dependable keep awake utility")
+project(kaeru VERSION 0.3.1 LANGUAGES CXX DESCRIPTION "Kaeru - dependable keep awake utility")
 
 if(WIN32)
   enable_language(RC)

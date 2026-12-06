@@ -1,5 +1,13 @@
 # Windows validation record
 
+> **Historical Stage B record (0.3.0).** The sections below describe the
+> 0.3.0 builds and the same-version legacy handshake that was used to
+> distinguish two 0.3.0 binaries. That handshake was removed in 0.3.1.
+> Current single-instance behaviour uses ordinary version ordering; see
+> [0.3.1 Windows validation handoff](#031-windows-validation-handoff).
+> The Stage B artifacts and hashes remain historical evidence and are not
+> 0.3.1 release artifacts.
+
 ## Stage B result — 6 December 2026
 
 This record covers the Stage B rebuild, runtime validation, and packaging of the
@@ -231,6 +239,70 @@ powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 `
 Runtime checks must use a disposable `KAERU_TEST_HOME`; do not point a test
 instance at the real profile. The autostart tests additionally require scratch
 `KAERU_AUTOSTART_RUN_KEY` / `KAERU_AUTOSTART_APPROVED_KEY` values.
+
+## 0.3.1 Windows validation handoff
+
+Windows 0.3.1 has **not** been built or validated in the Linux workspace.
+This section is the handoff for the remote Windows CI run. Do not claim a
+Windows build, installer, or runtime result until that run completes.
+
+### Source and toolchain
+
+- Build the exact committed 0.3.1 source tree; the final report records the
+  commit ID. Do not build the historical Stage B trees.
+- Qt 6.8.3 `mingw_64`, MinGW GCC 13.1.0, CMake 3.30.5, Ninja 1.12.1 and
+  Inno Setup 6.7.4.
+- Clean Release configure and build, for example:
+
+```powershell
+cmake -S . -B build-0.3.1 -G Ninja -DCMAKE_BUILD_TYPE=Release `
+  -DCMAKE_PREFIX_PATH=<Qt>/6.8.3/mingw_64 `
+  -DCMAKE_CXX_COMPILER=<Qt>/Tools/mingw1310_64/bin/g++.exe `
+  -DCMAKE_MAKE_PROGRAM=<Qt>/Tools/Ninja/ninja.exe
+cmake --build build-0.3.1
+ctest --test-dir build-0.3.1 --output-on-failure
+```
+
+Expected Windows suite count is 23 (22 shared suites plus `test_autostart`).
+Run `test_version`, `test_singleinstance` and `test_updates` explicitly as the
+focused checks.
+
+### Version reporting
+
+All of these must report `0.3.1`:
+
+- `kaeru-cli.exe --version`;
+- `kaeru-cli.exe status --json` (`version` field) and human `status`;
+- `kaeru-cli.exe diagnostics --json` and human `diagnostics`;
+- the GUI About page;
+- `kaeru.exe` FileVersion and ProductVersion resources;
+- the installer's displayed product version;
+- portable and installer filenames (`0.3.1`).
+
+### Single-instance ordering
+
+Use disposable `KAERU_TEST_HOME` profiles and confirm the three rules from
+`docs/testing.md`: older running version replaced by 0.3.1, same version
+forwards activation, and an older launch does not displace a newer primary.
+
+A historical 0.3.0 binary can be used as the **running** older instance: start
+it first, then launch 0.3.1 and verify that 0.3.0 exits and 0.3.1 becomes
+primary. The historical binary still contains its own older takeover logic, so
+do not use it as the newly launched actor for the third rule; that rule is
+covered by `test_singleinstance` with simulated version order. Record exactly
+which binary acted as primary and which as the second launch.
+
+### Packaging and artifacts
+
+- Package with `scripts/build-installer.ps1` and `scripts/deploy-windows.ps1`.
+- Put new artifacts only under `dist/0.3.1/windows-final/`; record SHA-256
+  sums and a report that clearly labels them as 0.3.1 release candidates.
+- Do not modify or delete `dist/0.3.0/windows-final/`,
+  `dist/0.3.0/windows-prebuild/`, the published `v0.2.0-3` release, or any
+  existing checksums and logs.
+- Preserve the manual desktop checks for tray interaction, Keep Awake
+  presets/custom durations/expiry, settings and autostart, diagnostics,
+  update-checker outcomes, themes and platform adapters.
 
 ## Superseded pre-integration record
 
