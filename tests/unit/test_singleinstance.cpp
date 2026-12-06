@@ -12,6 +12,7 @@ public:
     bool tryAcquire() override { return acquired; }
     bool activateExisting() override { return true; }
     QString runningVersion() override { return version; }
+    bool runningVersionIsLegacy() const override { return legacy; }
     bool requestQuit() override
     {
         quitRequested = true;
@@ -21,6 +22,7 @@ public:
 
     bool acquired = false;
     QString version;
+    bool legacy = false;
     bool quitRequested = false;
 };
 
@@ -49,6 +51,20 @@ private slots:
 
         QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.0"), 100));
         QVERIFY(!instance.quitRequested);
+    }
+
+    void takesOverSameVersionLegacyBuild()
+    {
+        FakeSingleInstance instance;
+        instance.acquired = false;
+        instance.version = QStringLiteral("0.3.0");
+        instance.legacy = true;
+
+        // An in-place upgrade can leave a same-version build with an older
+        // control protocol running; it must not keep serving the new binary.
+        QVERIFY(instance.takeOverIfOutdated(QStringLiteral("0.3.0"), 100));
+        QVERIFY(instance.quitRequested);
+        QVERIFY(instance.acquired);
     }
 
     void leavesUnknownVersionAlone()
