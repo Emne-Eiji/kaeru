@@ -1,6 +1,7 @@
 #include "UpdateChecker.h"
 
 #include <QCoreApplication>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
@@ -14,18 +15,31 @@ namespace kaeru {
 namespace {
 
 const char* kReleasesUrl =
-    "https://api.github.com/repos/Emne-Eiji/kaeru/releases/latest";
+    "https://api.github.com/repos/Emne-Eiji/kaeru/releases?per_page=30";
 
 QString noReleasesMessage()
 {
     return QCoreApplication::translate("UpdateChecker",
-        "No published release is available yet. Update status is unknown.");
+        "No published releases are available yet.");
+}
+
+QString upToDateMessage()
+{
+    return QCoreApplication::translate("UpdateChecker",
+        "You're up to date.");
 }
 
 QString errorMessage()
 {
     return QCoreApplication::translate("UpdateChecker",
-        "Unable to check for updates. Please try again later.");
+        "Couldn't check for updates. Try again.");
+}
+
+QString updateAvailableMessage(const QString& latest, const QString& current)
+{
+    return QCoreApplication::translate("UpdateChecker",
+        "A newer version is available: %1 (you have %2).")
+        .arg(latest, current);
 }
 
 bool versionParts(const QString& version, QList<int>* parts)
@@ -59,6 +73,74 @@ bool versionParts(const QString& version, QList<int>* parts)
     return !parts->isEmpty();
 }
 
+QString releaseVersion(const QString& tag)
+{
+    QString version = tag.trimmed();
+    if (version.startsWith(QLatin1Char('v')) || version.startsWith(QLatin1Char('V')))
+        version.remove(0, 1);
+    return version;
+}
+
+bool parseReleaseObject(const QJsonObject& object, QString* latestVersion,
+                        QUrl* releaseUrl, QString* detail)
+{
+    const QString tag = object.value(QStringLiteral("tag_name")).toString().trimmed();
+    QList<int> ignored;
+    if (tag.isEmpty() || !versionParts(tag, &ignored)) {
+        *detail = QStringLiteral("The release response has no usable version tag.");
+        return false;
+    }
+
+    const QUrl url(object.value(QStringLiteral("html_url")).toString());
+    if (!url.isValid()
+        || (url.scheme() != QStringLiteral("https")
+            && url.scheme() != QStringLiteral("http"))) {
+        *detail = QStringLiteral("The release response has no usable release URL.");
+        return false;
+    }
+
+    *latestVersion = releaseVersion(tag);
+    *releaseUrl = url;
+    return true;
+}
+
+UpdateChecker::Result evaluateRelease(const QJsonObject& object,
+                                      const QString& currentVersion)
+{
+    UpdateChecker::Result result;
+    result.currentVersion = currentVersion;
+
+    QString latest;
+    QUrl url;
+    QString detail;
+    if (!parseReleaseObject(object, &latest, &url, &detail)) {
+        result.outcome = UpdateChecker::Outcome::Error;
+        result.message = errorMessage();
+        result.detail = detail;
+        return result;
+    }
+
+    QList<int> currentParts;
+    if (!versionParts(currentVersion, &currentParts)) {
+        result.outcome = UpdateChecker::Outcome::Error;
+        result.message = errorMessage();
+        result.detail = QStringLiteral("The installed version could not be compared.");
+        return result;
+    }
+
+    result.latestVersion = latest;
+    result.releaseUrl = url;
+
+    if (UpdateChecker::compareVersions(latest, currentVersion) > 0) {
+        result.outcome = UpdateChecker::Outcome::UpdateAvailable;
+        result.message = updateAvailableMessage(latest, currentVersion);
+    } else {
+        result.outcome = UpdateChecker::Outcome::UpToDate;
+        result.message = upToDateMessage();
+    }
+    return result;
+}
+
 } // namespace
 
 UpdateChecker::UpdateChecker(QObject* parent)
@@ -84,6 +166,52 @@ int UpdateChecker::compareVersions(const QString& a, const QString& b)
     return 0;
 }
 
+UpdateChecker::Result UpdateChecker::parseReleases(const QByteArray& json,
+                                                   const QString& currentVersion)
+{
+    Result result;
+    result.currentVersion = currentVersion;
+
+    QJsonParseError parseError;
+    const QJsonDocument doc = QJsonDocument::fromJson(json, &parseError);
+    if (parseError.error != QJsonParseError::NoError || !doc.isArray()) {
+        result.outcome = Outcome::Error;
+        result.message = errorMessage();
+        result.detail = QStringLiteral("Malformed GitHub releases response: %1")
+                            .arg(parseError.errorString());
+        return result;
+    }
+
+    const QJsonArray releases = doc.array();
+    for (const QJsonValue& value : releases) {
+        if (!value.isObject()) {
+            result.outcome = Outcome::Error;
+            result.message = errorMessage();
+            result.detail = QStringLiteral("The releases response contains a non-object entry.");
+            return result;
+        }
+
+        const QJsonObject object = value.toObject();
+        // Project policy: drafts and prereleases are not published stable
+        // releases, so they never drive update advice.
+        if (object.value(QStringLiteral("draft")).toBool()
+            || object.value(QStringLiteral("prerelease")).toBool()) {
+            continue;
+        }
+
+        // GitHub returns releases newest first. The first eligible stable
+        // release is therefore the one to compare.
+        return evaluateRelease(object, currentVersion);
+    }
+
+    result.outcome = Outcome::NoReleases;
+    result.message = noReleasesMessage();
+    result.detail = QStringLiteral(
+        "No published stable release was found; drafts and prereleases are "
+        "ignored by policy.");
+    return result;
+}
+
 UpdateChecker::Result UpdateChecker::parseLatestRelease(const QByteArray& json,
                                                         const QString& currentVersion)
 {
@@ -92,11 +220,21 @@ UpdateChecker::Result UpdateChecker::parseLatestRelease(const QByteArray& json,
 
     QJsonParseError parseError;
     const QJsonDocument doc = QJsonDocument::fromJson(json, &parseError);
-    if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
+    if (parseError.error != QJsonParseError::NoError) {
         result.outcome = Outcome::Error;
         result.message = errorMessage();
         result.detail = QStringLiteral("Malformed GitHub response: %1")
                             .arg(parseError.errorString());
+        return result;
+    }
+
+    if (doc.isArray())
+        return parseReleases(json, currentVersion);
+
+    if (!doc.isObject()) {
+        result.outcome = Outcome::Error;
+        result.message = errorMessage();
+        result.detail = QStringLiteral("Malformed GitHub response: expected an object or array.");
         return result;
     }
 
@@ -109,48 +247,41 @@ UpdateChecker::Result UpdateChecker::parseLatestRelease(const QByteArray& json,
         return result;
     }
 
-    const QString tag = object.value(QStringLiteral("tag_name")).toString().trimmed();
-    QString latest = tag;
-    if (latest.startsWith(QLatin1Char('v')) || latest.startsWith(QLatin1Char('V')))
-        latest.remove(0, 1);
-    QList<int> ignored;
-    if (tag.isEmpty() || !versionParts(tag, &ignored)) {
+    return evaluateRelease(object, currentVersion);
+}
+
+UpdateChecker::Result UpdateChecker::parseHttpResponse(int status,
+                                                       const QByteArray& body,
+                                                       const QString& currentVersion)
+{
+    Result result;
+    result.currentVersion = currentVersion;
+
+    if (status == 200)
+        return parseReleases(body, currentVersion);
+
+    if (status == 0) {
         result.outcome = Outcome::Error;
         result.message = errorMessage();
-        result.detail = QStringLiteral("The release response has no usable version tag.");
+        result.detail = QStringLiteral("No HTTP response was received.");
         return result;
     }
 
-    const QUrl url(object.value(QStringLiteral("html_url")).toString());
-    if (!url.isValid()
-        || (url.scheme() != QStringLiteral("https")
-            && url.scheme() != QStringLiteral("http"))) {
+    if (status == 403 || status == 429) {
         result.outcome = Outcome::Error;
         result.message = errorMessage();
-        result.detail = QStringLiteral("The release response has no usable release URL.");
+        result.detail = QStringLiteral(
+            "GitHub's public API is rate-limited or refused the request (HTTP %1).")
+            .arg(status);
         return result;
     }
 
-    result.latestVersion = latest;
-    result.releaseUrl = url;
-
-    QList<int> currentParts;
-    if (!versionParts(currentVersion, &currentParts)) {
-        result.outcome = Outcome::Error;
-        result.message = errorMessage();
-        result.detail = QStringLiteral("The installed version could not be compared.");
-        return result;
-    }
-
-    if (compareVersions(latest, currentVersion) > 0) {
-        result.outcome = Outcome::UpdateAvailable;
-        result.message = tr("An update is available: %1 (you have %2).")
-                             .arg(latest, currentVersion);
-    } else {
-        result.outcome = Outcome::UpToDate;
-        result.message = tr("You are using the latest version (%1).")
-                             .arg(currentVersion);
-    }
+    result.outcome = Outcome::Error;
+    result.message = errorMessage();
+    if (status == 404)
+        result.detail = QStringLiteral("GitHub returned 404 for the releases endpoint.");
+    else
+        result.detail = QStringLiteral("GitHub returned HTTP %1.").arg(status);
     return result;
 }
 
@@ -195,25 +326,14 @@ void UpdateChecker::check(const QString& currentVersion)
             result.outcome = Outcome::Error;
             result.message = errorMessage();
             result.detail = tr("The update check timed out.");
-        } else if (reply->error() != QNetworkReply::NoError && status == 0) {
+        } else if (status == 0) {
             result.outcome = Outcome::Error;
             result.message = errorMessage();
-            result.detail = reply->errorString();
-        } else if (status == 404) {
-            result.outcome = Outcome::NoReleases;
-            result.message = noReleasesMessage();
-            result.detail = tr("GitHub returned 404: no published release.");
-        } else if (status == 403 || status == 429) {
-            result.outcome = Outcome::Error;
-            result.message = errorMessage();
-            result.detail = tr("GitHub's public API is rate-limited or refused the request (HTTP %1).")
-                                .arg(status);
-        } else if (status != 200) {
-            result.outcome = Outcome::Error;
-            result.message = errorMessage();
-            result.detail = tr("GitHub returned HTTP %1.").arg(status);
+            result.detail = reply->error() == QNetworkReply::NoError
+                ? tr("No HTTP response was received.")
+                : reply->errorString();
         } else {
-            result = parseLatestRelease(reply->readAll(), current);
+            result = parseHttpResponse(status, reply->readAll(), current);
         }
 
         emit finished(result);
