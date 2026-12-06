@@ -39,7 +39,7 @@ private:
     HANDLE m_mutex = nullptr;
     QLocalServer* m_server = nullptr;
     bool m_primary = false;
-    bool m_versionFallbackUsed = false;
+    bool m_legacyVersionProtocol = false;
 };
 
 } // namespace kaeru
