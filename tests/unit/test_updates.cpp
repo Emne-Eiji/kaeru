@@ -1,11 +1,27 @@
 // Kaeru unit tests — GitHub Releases update check (WP-09)
 #include "app/UpdateChecker.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QtTest>
 
 using namespace kaeru;
+
+namespace {
+
+QJsonObject release(const QString& tag, const QString& url,
+                    bool draft = false, bool prerelease = false)
+{
+    QJsonObject object;
+    object.insert(QStringLiteral("tag_name"), tag);
+    object.insert(QStringLiteral("html_url"), url);
+    object.insert(QStringLiteral("draft"), draft);
+    object.insert(QStringLiteral("prerelease"), prerelease);
+    return object;
+}
+
+} // namespace
 
 class TestUpdates final : public QObject {
     Q_OBJECT
@@ -34,64 +50,111 @@ private slots:
         QCOMPARE(UpdateChecker::compareVersions(a, b), expected);
     }
 
-    void updateAvailable()
+    void newerReleaseIsReported()
     {
-        QJsonObject object;
-        object.insert(QStringLiteral("tag_name"), QStringLiteral("v0.3.0"));
-        object.insert(QStringLiteral("html_url"),
-                      QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.3.0"));
-        object.insert(QStringLiteral("draft"), false);
-        object.insert(QStringLiteral("prerelease"), false);
-        const UpdateChecker::Result r = UpdateChecker::parseLatestRelease(
-            QJsonDocument(object).toJson(), QStringLiteral("0.2.0"));
+        QJsonArray releases;
+        releases.append(release(QStringLiteral("v0.3.0"),
+                                QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.3.0")));
+        const UpdateChecker::Result r = UpdateChecker::parseReleases(
+            QJsonDocument(releases).toJson(), QStringLiteral("0.2.0"));
         QCOMPARE(r.outcome, UpdateChecker::Outcome::UpdateAvailable);
         QCOMPARE(r.latestVersion, QStringLiteral("0.3.0"));
         QCOMPARE(r.currentVersion, QStringLiteral("0.2.0"));
-        QVERIFY(r.message.contains(QStringLiteral("update is available")));
+        QCOMPARE(r.message,
+                 QStringLiteral("A newer version is available: 0.3.0 (you have 0.2.0)."));
         QCOMPARE(r.releaseUrl.host(), QStringLiteral("github.com"));
     }
 
-    void upToDateIsExplicit()
+    void currentReleaseIsReportedAsUpToDate()
     {
-        QJsonObject object;
-        object.insert(QStringLiteral("tag_name"), QStringLiteral("0.2.0"));
-        object.insert(QStringLiteral("html_url"),
-                      QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/0.2.0"));
-        const UpdateChecker::Result r = UpdateChecker::parseLatestRelease(
-            QJsonDocument(object).toJson(), QStringLiteral("0.2.0"));
+        QJsonArray releases;
+        releases.append(release(QStringLiteral("v0.3.0"),
+                                QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.3.0")));
+        const UpdateChecker::Result r = UpdateChecker::parseReleases(
+            QJsonDocument(releases).toJson(), QStringLiteral("0.3.0"));
         QCOMPARE(r.outcome, UpdateChecker::Outcome::UpToDate);
-        QVERIFY(r.message.contains(QStringLiteral("latest version")));
+        QCOMPARE(r.message, QStringLiteral("You're up to date."));
     }
 
-    void failureNeverClaimsUpToDate()
+    void emptyReleaseListIsAValidResult()
+    {
+        const UpdateChecker::Result r = UpdateChecker::parseReleases(
+            QByteArray("[]"), QStringLiteral("0.3.0"));
+        QCOMPARE(r.outcome, UpdateChecker::Outcome::NoReleases);
+        QCOMPARE(r.message, QStringLiteral("No published releases are available yet."));
+        QVERIFY(!r.message.contains(QStringLiteral("up to date"), Qt::CaseInsensitive));
+    }
+
+    void onlyDraftsAndPrereleasesMeansNoPublishedRelease()
+    {
+        QJsonArray releases;
+        releases.append(release(QStringLiteral("v0.4.0-beta"),
+                                QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.4.0-beta"),
+                                false, true));
+        releases.append(release(QStringLiteral("v0.5.0"),
+                                QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.5.0"),
+                                true, false));
+        const UpdateChecker::Result r = UpdateChecker::parseReleases(
+            QJsonDocument(releases).toJson(), QStringLiteral("0.3.0"));
+        QCOMPARE(r.outcome, UpdateChecker::Outcome::NoReleases);
+        QCOMPARE(r.message, QStringLiteral("No published releases are available yet."));
+    }
+
+    void prereleaseObjectIsNotApplicable()
+    {
+        const QJsonObject object = release(
+            QStringLiteral("v0.3.0-beta"),
+            QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.3.0-beta"),
+            false, true);
+        const UpdateChecker::Result r = UpdateChecker::parseLatestRelease(
+            QJsonDocument(object).toJson(), QStringLiteral("0.2.0"));
+        QCOMPARE(r.outcome, UpdateChecker::Outcome::NoReleases);
+        QCOMPARE(r.message, QStringLiteral("No published releases are available yet."));
+    }
+
+    void malformedOrUnexpectedResponsesAreFailures()
     {
         const QByteArray badData[] = {
             QByteArray("not json"),
             QByteArray("{}"),
+            QByteArray("[true]"),
             QByteArray("{\"message\":\"API rate limit exceeded\"}"),
-            QByteArray("{\"tag_name\":\"garbage\",\"html_url\":\"https://example.com\"}"),
-            QByteArray("{\"tag_name\":\"v9.9.9\",\"html_url\":\"not a url\"}"),
+            QByteArray("[{\"tag_name\":\"garbage\",\"html_url\":\"https://example.com\"}]"),
+            QByteArray("[{\"tag_name\":\"v9.9.9\",\"html_url\":\"not a url\"}]"),
         };
         for (const QByteArray& data : badData) {
-            const UpdateChecker::Result r = UpdateChecker::parseLatestRelease(
-                data, QStringLiteral("0.2.0"));
+            const UpdateChecker::Result r =
+                UpdateChecker::parseLatestRelease(data, QStringLiteral("0.2.0"));
             QCOMPARE(r.outcome, UpdateChecker::Outcome::Error);
-            QVERIFY(!r.message.contains(QStringLiteral("latest version")));
-            QVERIFY(!r.message.isEmpty());
+            QCOMPARE(r.message, QStringLiteral("Couldn't check for updates. Try again."));
+            QVERIFY(!r.message.contains(QStringLiteral("up to date"), Qt::CaseInsensitive));
         }
     }
 
-    void prereleaseIsNotApplicable()
+    void httpStatusClassification()
     {
-        QJsonObject object;
-        object.insert(QStringLiteral("tag_name"), QStringLiteral("v0.3.0-beta"));
-        object.insert(QStringLiteral("html_url"),
-                      QStringLiteral("https://github.com/Emne-Eiji/kaeru/releases/tag/v0.3.0-beta"));
-        object.insert(QStringLiteral("prerelease"), true);
-        const UpdateChecker::Result r = UpdateChecker::parseLatestRelease(
-            QJsonDocument(object).toJson(), QStringLiteral("0.2.0"));
-        QCOMPARE(r.outcome, UpdateChecker::Outcome::NoReleases);
-        QVERIFY(!r.message.contains(QStringLiteral("latest version")));
+        using Outcome = UpdateChecker::Outcome;
+
+        QCOMPARE(UpdateChecker::parseHttpResponse(200, QByteArray("[]"), QStringLiteral("0.3.0")).outcome,
+                 Outcome::NoReleases);
+        QCOMPARE(UpdateChecker::parseHttpResponse(403, QByteArray("{}"), QStringLiteral("0.3.0")).outcome,
+                 Outcome::Error);
+        QCOMPARE(UpdateChecker::parseHttpResponse(404, QByteArray("{}"), QStringLiteral("0.3.0")).outcome,
+                 Outcome::Error);
+        QCOMPARE(UpdateChecker::parseHttpResponse(500, QByteArray("{}"), QStringLiteral("0.3.0")).outcome,
+                 Outcome::Error);
+        QCOMPARE(UpdateChecker::parseHttpResponse(200, QByteArray("not json"), QStringLiteral("0.3.0")).outcome,
+                 Outcome::Error);
+
+        const UpdateChecker::Result noReleases =
+            UpdateChecker::parseHttpResponse(200, QByteArray("[]"), QStringLiteral("0.3.0"));
+        QCOMPARE(noReleases.message,
+                 QStringLiteral("No published releases are available yet."));
+        const UpdateChecker::Result failure =
+            UpdateChecker::parseHttpResponse(500, QByteArray("{}"), QStringLiteral("0.3.0"));
+        QCOMPARE(failure.message,
+                 QStringLiteral("Couldn't check for updates. Try again."));
+        QVERIFY(!failure.detail.isEmpty());
     }
 };
 
