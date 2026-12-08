@@ -1,5 +1,8 @@
 # Kaeru 0.3.0 — Cross-platform preview
 
+> **Historical draft.** This describes the 0.3.0 builds. It is superseded by
+> [0.3.1 release notes](release-notes-0.3.1.md); keep it for history only.
+
 **Status:** release candidate; not published. The latest published release is
 `v0.2.0-3`.
 

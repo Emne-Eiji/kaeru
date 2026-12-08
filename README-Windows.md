@@ -96,6 +96,30 @@ through `KAERU_AUTOSTART_RUN_KEY` / `KAERU_AUTOSTART_APPROVED_KEY`.
 ctest --test-dir build-win --output-on-failure
 ```
 
+### Version ordering and upgrades
+
+Kaeru 0.3.1 uses ordinary semantic version ordering for the single-instance
+lock, with no legacy-protocol handshake:
+
+- an older running version is asked to quit before the newer launch becomes
+  primary;
+- the same version forwards activation to the running instance;
+- an older launch leaves a newer primary running and forwards activation.
+
+The Windows build reports its version through the normal `__version__` control
+command, with `status --json` retained as the ordinary fallback for builds that
+do not implement it. `kaeru-cli.exe --version` and `status --json` must both
+report `0.3.1`.
+
+### 0.3.1 validation handoff
+
+Windows 0.3.1 has **not** been built or validated in this Linux workspace.
+Validate the exact committed 0.3.1 source tree through the remote Windows CI
+workflow, using the toolchain and checks in
+[docs/windows-validation.md](docs/windows-validation.md). The handoff covers a
+clean Release build, the full CTest suite, version reporting, packaging into
+`dist/0.3.1/windows-final/`, and live single-instance ordering checks.
+
 ### Portable deployment
 
 Run `scripts/deploy-windows.ps1` after building. It stages both executables,
@@ -128,7 +152,7 @@ An unsigned build triggers SmartScreen.
 ## Verification notes
 
 See [docs/windows-validation.md](docs/windows-validation.md) for the recorded
-build/test evidence and the remaining Windows 11 checklist.
+Stage B Windows 11 build/test evidence and the known limitations.
 
 - `powercfg /requests` in an elevated prompt shows Kaeru's active power
   request and its reason string.
@@ -139,6 +163,6 @@ build/test evidence and the remaining Windows 11 checklist.
 - Quitting Kaeru releases every request; closing the main window hides Kaeru
   while the tray remains available. Nothing is persisted in global power
   settings.
-- Kaeru 0.3.0 for Windows exposes Keep Awake only. Focus, Work Log, and
+- Kaeru 0.3.1 for Windows exposes Keep Awake only. Focus, Work Log, and
   Reports remain compiled but deferred, and the SQLite database is not opened
   or modified.
