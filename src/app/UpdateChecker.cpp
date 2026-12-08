@@ -1,4 +1,5 @@
 #include "UpdateChecker.h"
+#include "core/Version.h"
 
 #include <QCoreApplication>
 #include <QJsonArray>
@@ -7,8 +8,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QTimer>
-
-#include <algorithm>
 
 namespace kaeru {
 
@@ -40,37 +39,6 @@ QString updateAvailableMessage(const QString& latest, const QString& current)
     return QCoreApplication::translate("UpdateChecker",
         "A newer version is available: %1 (you have %2).")
         .arg(latest, current);
-}
-
-bool versionParts(const QString& version, QList<int>* parts)
-{
-    QString s = version.trimmed();
-    if (s.startsWith(QLatin1Char('v')) || s.startsWith(QLatin1Char('V')))
-        s.remove(0, 1);
-    const int dash = s.indexOf(QLatin1Char('-'));
-    const int plus = s.indexOf(QLatin1Char('+'));
-    int cut = -1;
-    if (dash >= 0 && plus >= 0)
-        cut = qMin(dash, plus);
-    else if (dash >= 0)
-        cut = dash;
-    else if (plus >= 0)
-        cut = plus;
-    if (cut >= 0)
-        s = s.left(cut);
-    if (s.isEmpty())
-        return false;
-    const QStringList pieces = s.split(QLatin1Char('.'));
-    for (const QString& piece : pieces) {
-        if (piece.isEmpty())
-            return false;
-        bool ok = false;
-        const int value = piece.toInt(&ok);
-        if (!ok || value < 0)
-            return false;
-        parts->append(value);
-    }
-    return !parts->isEmpty();
 }
 
 QString releaseVersion(const QString& tag)
@@ -150,20 +118,7 @@ UpdateChecker::UpdateChecker(QObject* parent)
 
 int UpdateChecker::compareVersions(const QString& a, const QString& b)
 {
-    QList<int> pa;
-    QList<int> pb;
-    if (!versionParts(a, &pa) || !versionParts(b, &pb))
-        return 0;
-    const int count = std::max(pa.size(), pb.size());
-    for (int i = 0; i < count; ++i) {
-        const int va = i < pa.size() ? pa.at(i) : 0;
-        const int vb = i < pb.size() ? pb.at(i) : 0;
-        if (va < vb)
-            return -1;
-        if (va > vb)
-            return 1;
-    }
-    return 0;
+    return kaeru::compareVersions(a, b);
 }
 
 UpdateChecker::Result UpdateChecker::parseReleases(const QByteArray& json,

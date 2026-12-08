@@ -3,6 +3,8 @@
 // plus QLocalServer. A second launch forwards commands or activates the
 // running instance, then exits.
 #pragma once
+#include "core/Version.h"
+
 #include <QElapsedTimer>
 #include <QObject>
 #include <QString>
@@ -48,13 +50,15 @@ public:
     // request could not be delivered.
     virtual bool requestQuit() { return false; }
 
-    // If a different Kaeru version owns the instance lock, ask it to quit,
-    // wait for the lock, and become the primary instance. Returns true when
-    // this process took over; false when no takeover was needed or possible.
+    // If an older Kaeru version owns the instance lock, ask it to quit, wait
+    // for the lock, and become the primary instance. A same-version or newer
+    // running instance keeps the lock; unknown versions are left alone.
+    // Returns true when this process took over; false when no takeover was
+    // needed or possible.
     bool takeOverIfOutdated(const QString& currentVersion, int timeoutMs = 5000)
     {
         const QString running = runningVersion();
-        if (running.isEmpty() || running == currentVersion)
+        if (running.isEmpty() || compareVersions(running, currentVersion) >= 0)
             return false;
         requestQuit();
         QElapsedTimer timer;

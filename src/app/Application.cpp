@@ -33,7 +33,7 @@ Application::Application(bool backgroundMode, QObject* parent)
     QDir().mkpath(Paths::dataDir());
     QDir().mkpath(Paths::cacheDir());
 
-    // 0.3.0: Keep Awake is the sole user-facing feature on Windows and
+    // 0.3.1: Keep Awake is the sole user-facing feature on Windows and
     // is always available (the GUI no longer exposes module switches). Focus
     // and Work Log are deferred: their core/source/tests and stored data stay
     // intact, but they are not started or recovered in this release.
@@ -163,7 +163,7 @@ Application::Application(bool backgroundMode, QObject* parent)
 
 void Application::setupStorage()
 {
-    // Work Log is deferred in 0.3.0: do not open, migrate or otherwise touch
+    // Work Log is deferred in 0.3.1: do not open, migrate or otherwise touch
     // the preserved database. Diagnostics reports this honestly and the
     // feature can be re-enabled in a later release without data loss.
     if (!m_state.isModuleEnabled(Module::WorkLog)) {

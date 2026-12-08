@@ -15,11 +15,13 @@ public:
     bool requestQuit() override
     {
         quitRequested = true;
-        acquired = true; // the fake old instance exits on request
+        if (exitOnQuit)
+            acquired = true; // the fake running instance exits on request
         return true;
     }
 
     bool acquired = false;
+    bool exitOnQuit = true;
     QString version;
     bool quitRequested = false;
 };
@@ -30,13 +32,24 @@ class TestSingleInstance final : public QObject {
     Q_OBJECT
 
 private slots:
-    void takesOverWhenRunningVersionDiffers()
+    void takesOverOlderVersion()
     {
         FakeSingleInstance instance;
         instance.acquired = false;
-        instance.version = QStringLiteral("0.2.0");
+        instance.version = QStringLiteral("0.3.0");
 
-        QVERIFY(instance.takeOverIfOutdated(QStringLiteral("0.3.0"), 100));
+        QVERIFY(instance.takeOverIfOutdated(QStringLiteral("0.3.1"), 100));
+        QVERIFY(instance.quitRequested);
+        QVERIFY(instance.acquired);
+    }
+
+    void takesOverOlderVersionWithFewerComponents()
+    {
+        FakeSingleInstance instance;
+        instance.acquired = false;
+        instance.version = QStringLiteral("0.3");
+
+        QVERIFY(instance.takeOverIfOutdated(QStringLiteral("0.3.1"), 100));
         QVERIFY(instance.quitRequested);
         QVERIFY(instance.acquired);
     }
@@ -45,9 +58,30 @@ private slots:
     {
         FakeSingleInstance instance;
         instance.acquired = false;
-        instance.version = QStringLiteral("0.3.0");
+        instance.version = QStringLiteral("0.3.1");
 
+        QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.1"), 100));
+        QVERIFY(!instance.quitRequested);
+    }
+
+    void leavesNewerVersionAlone()
+    {
+        FakeSingleInstance instance;
+        instance.acquired = false;
+        instance.version = QStringLiteral("0.3.1");
+
+        // An older launch must not displace a newer primary.
         QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.0"), 100));
+        QVERIFY(!instance.quitRequested);
+    }
+
+    void leavesNewerPatchAlone()
+    {
+        FakeSingleInstance instance;
+        instance.acquired = false;
+        instance.version = QStringLiteral("0.3.2");
+
+        QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.1"), 100));
         QVERIFY(!instance.quitRequested);
     }
 
@@ -57,8 +91,20 @@ private slots:
         instance.acquired = false;
         instance.version.clear();
 
-        QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.0"), 100));
+        QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.1"), 100));
         QVERIFY(!instance.quitRequested);
+    }
+
+    void failedTakeoverReturnsFalseWithoutLock()
+    {
+        FakeSingleInstance instance;
+        instance.acquired = false;
+        instance.exitOnQuit = false;
+        instance.version = QStringLiteral("0.3.0");
+
+        QVERIFY(!instance.takeOverIfOutdated(QStringLiteral("0.3.1"), 100));
+        QVERIFY(instance.quitRequested);
+        QVERIFY(!instance.acquired);
     }
 };
 

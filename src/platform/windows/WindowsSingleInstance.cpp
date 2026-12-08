@@ -102,7 +102,8 @@ QString WindowsSingleInstance::runningVersion()
     if (sendCommand(QStringLiteral("__version__"), {}, {}, &reply, 1000) && reply.ok)
         return reply.output.trimmed();
 
-    // Older builds have no __version__ command; status --json carries it.
+    // Older builds may not implement __version__; status --json carries the
+    // version. An empty result leaves the version unknown.
     QVariantMap options;
     options.insert(QStringLiteral("json"), true);
     ControlReply status;

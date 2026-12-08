@@ -2,6 +2,16 @@
 
 All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; versioning: SemVer.
 
+## [0.3.1] - 2026-12-06
+
+### Version correction
+- Set the integrated product version to **0.3.1** so ordinary semantic version ordering distinguishes this build from the 0.3.0 builds.
+- Removed the same-version legacy-protocol detection introduced to work around two different 0.3.0 builds sharing one version: the `VersionQuery` classifier, the Windows legacy marker, and their regression tests.
+- Restored the simple Windows version query (`__version__`, then `status --json` as an ordinary fallback) and centralized version comparison in `kaeru::compareVersions()`.
+- Single-instance takeover now asks an older running instance to quit, leaves a same-version instance to forward activation, and never replaces a newer primary. The update checker uses the same comparison.
+- Aligned the application, Debian package, AppStream, manpage and current documentation on 0.3.1.
+- Windows 0.3.1 is prepared for remote CI validation; it has not been built or validated in this Linux environment.
+
 ## [0.3.0] - 2026-12-04
 
 ### Unified cross-platform release
