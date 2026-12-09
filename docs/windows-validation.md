@@ -1,10 +1,11 @@
 # Windows validation record
 
-> **Historical Stage B record (0.3.0).** The sections below describe the
-> 0.3.0 builds and the same-version legacy handshake that was used to
+> **Historical Stage B record (0.3.0).** The Stage B sections below describe
+> the 0.3.0 builds and the same-version legacy handshake that was used to
 > distinguish two 0.3.0 binaries. That handshake was removed in 0.3.1.
-> Current single-instance behaviour uses ordinary version ordering; see
-> [0.3.1 Windows validation handoff](#031-windows-validation-handoff).
+> Current single-instance behaviour uses ordinary version ordering; the
+> completed 0.3.1 validation is recorded in
+> [Windows 0.3.1 validation (8 December 2026)](#windows-031-validation-8-december-2026).
 > The Stage B artifacts and hashes remain historical evidence and are not
 > 0.3.1 release artifacts.
 
@@ -240,69 +241,108 @@ Runtime checks must use a disposable `KAERU_TEST_HOME`; do not point a test
 instance at the real profile. The autostart tests additionally require scratch
 `KAERU_AUTOSTART_RUN_KEY` / `KAERU_AUTOSTART_APPROVED_KEY` values.
 
-## 0.3.1 Windows validation handoff
+## Windows 0.3.1 validation (8 December 2026)
 
-Windows 0.3.1 has **not** been built or validated in the Linux workspace.
-This section is the handoff for the remote Windows CI run. Do not claim a
-Windows build, installer, or runtime result until that run completes.
+Windows 0.3.1 was built and validated on Windows 11 x64 from the committed
+source tree at `37681350535398f46a936c29b2b93f366bc1b661`. That tree was
+merged to `main` and published as the `v0.3.1` pre-release. The Stage B
+sections above remain the historical 0.3.0 record and were not rewritten.
 
-### Source and toolchain
+### Environment
 
-- Build the exact committed 0.3.1 source tree; the final report records the
-  commit ID. Do not build the historical Stage B trees.
-- Qt 6.8.3 `mingw_64`, MinGW GCC 13.1.0, CMake 3.30.5, Ninja 1.12.1 and
-  Inno Setup 6.7.4.
-- Clean Release configure and build, for example:
+| Item | Value |
+| --- | --- |
+| Operating system | Windows 11 x64 |
+| Qt | 6.8.3, `mingw_64` |
+| Compiler | MinGW GCC 13.1.0 |
+| CMake / generator | 3.30.5 / Ninja 1.12.1 |
+| Inno Setup | 6.7.4 |
+| Build type | Release |
+| Build directory | `build-win-0.3.1-validation` (clean configure) |
+| Test isolation | disposable `KAERU_TEST_HOME` profiles and `HKCU\Software\KaeruValidation` scratch autostart keys |
 
-```powershell
-cmake -S . -B build-0.3.1 -G Ninja -DCMAKE_BUILD_TYPE=Release `
-  -DCMAKE_PREFIX_PATH=<Qt>/6.8.3/mingw_64 `
-  -DCMAKE_CXX_COMPILER=<Qt>/Tools/mingw1310_64/bin/g++.exe `
-  -DCMAKE_MAKE_PROGRAM=<Qt>/Tools/Ninja/ninja.exe
-cmake --build build-0.3.1
-ctest --test-dir build-0.3.1 --output-on-failure
-```
+### Build and automated tests
 
-Expected Windows suite count is 23 (22 shared suites plus `test_autostart`).
-Run `test_version`, `test_singleinstance` and `test_updates` explicitly as the
-focused checks.
+| Check | Result | Detail |
+| --- | --- | --- |
+| Clean configure and build | PASS | 167/167 steps, 0 errors, 36 warnings |
+| Warning breakdown | Accepted | 35 `QDateTime` deprecation warnings, 1 `FARPROC` cast warning |
+| Full CTest | PASS | 23/23 suites, 7.91 s |
+| Version tests | PASS | 11/11 |
+| Single-instance tests | PASS | 9/9 |
+| Update-checker tests | PASS | 16/16 |
 
 ### Version reporting
 
-All of these must report `0.3.1`:
+All active surfaces reported `0.3.1`: `kaeru-cli.exe --version`, the `status`
+and `diagnostics` commands in both human and JSON formats, the GUI About page,
+the `kaeru.exe` FileVersion and ProductVersion resources, the installer's
+product version, and the portable and installer filenames.
 
-- `kaeru-cli.exe --version`;
-- `kaeru-cli.exe status --json` (`version` field) and human `status`;
-- `kaeru-cli.exe diagnostics --json` and human `diagnostics`;
-- the GUI About page;
-- `kaeru.exe` FileVersion and ProductVersion resources;
-- the installer's displayed product version;
-- portable and installer filenames (`0.3.1`).
+### Runtime and package checks
 
-### Single-instance ordering
+Evidence paths in this table are relative to the local validation directory
+`dist/0.3.1/windows-final/`. They are local validation evidence: `dist/` is
+excluded from the public source repository, and the evidence is not included
+in the release assets.
 
-Use disposable `KAERU_TEST_HOME` profiles and confirm the three rules from
-`docs/testing.md`: older running version replaced by 0.3.1, same version
-forwards activation, and an older launch does not displace a newer primary.
+| Area | Result | Evidence |
+| --- | --- | --- |
+| CLI durations (15 m, 2 h, 90 s, 5 s), replacement, manual off, expiry, exit codes 0 and 2 | PASS | `evidence/01-cli/cli-validation.txt` |
+| Main window, About, Diagnostics (seven capability rows) and Settings | PASS | `evidence/02-gui/` |
+| System, Light and Dark themes render and persist | PASS | `evidence/02-gui/` |
+| Autostart toggle writes and removes the scratch Run value; the owner's real value is untouched | PASS | local validation report, section 6; owner baseline |
+| Single-instance forwarding and activation; an unknown option exits 2 | PASS | `evidence/04-single-instance/single-instance.txt` |
+| Tray left-click toggle, right-click menu, presets, off, Open, Settings and Quit | PASS | `evidence/05-tray/tray-validation.txt` |
+| Timed expiry notification delivered to the Windows notification center | PASS | `evidence/06-notifications/` |
+| Settings and theme persist across quit and relaunch with `--background --awake-on-login` | PASS | `evidence/07-persistence/restart-persistence.txt` |
+| Portable ZIP extracts, runs with deployed Qt, reports 0.3.1 and quits | PASS | `evidence/08-portable/portable.txt` |
+| Installer lifecycle: install 0.3.0, upgrade to 0.3.1, launch, uninstall, reinstall, uninstall | PASS | `evidence/09-installer/installer-lifecycle.txt` |
+| Owner's 0.3.0 installation, settings, autostart, shortcut and uninstall registration restored and verified by hash | PASS | `evidence/00-pause-restore/`, `evidence/owner-baseline/` |
 
-A historical 0.3.0 binary can be used as the **running** older instance: start
-it first, then launch 0.3.1 and verify that 0.3.0 exits and 0.3.1 becomes
-primary. The historical binary still contains its own older takeover logic, so
-do not use it as the newly launched actor for the third rule; that rule is
-covered by `test_singleinstance` with simulated version order. Record exactly
-which binary acted as primary and which as the second launch.
+### Not verified
 
-### Packaging and artifacts
+| Area | Status | Detail |
+| --- | --- | --- |
+| Windows 10 x64 | NOT TESTED | No Windows 10 machine available. |
+| Modern Standby and real suspend/resume | NOT TESTED | No controlled sleep session; capability is reported but not exercised. |
+| Administrator `powercfg /requests` | BLOCKED | Requires an elevated prompt. |
+| Audible notification sound | NOT TESTED | The notification was delivered; the test machine's volume was muted. |
+| Tray tooltip text | NOT VERIFIED | `Shell_NotifyIcon` tooltips are not exposed through UI Automation. |
+| Custom-duration dialog | NOT EXERCISED | The menu entry exists; timed durations were validated through the CLI and presets. |
+| Live 0.3.0-to-0.3.1 takeover | NOT EXERCISED LIVE | The version-ordering rules are covered by `test_singleinstance` with simulated order. |
+| Signed binaries and installer | NOT TESTED | No signing certificate; Authenticode status is `NotSigned`. |
+| GUI update-check branches other than the live no-stable-release outcome | NOT EXERCISED | The repository has no published stable release; parser outcomes are covered by `test_updates`. |
 
-- Package with `scripts/build-installer.ps1` and `scripts/deploy-windows.ps1`.
-- Put new artifacts only under `dist/0.3.1/windows-final/`; record SHA-256
-  sums and a report that clearly labels them as 0.3.1 release candidates.
-- Do not modify or delete `dist/0.3.0/windows-final/`,
-  `dist/0.3.0/windows-prebuild/`, the published `v0.2.0-3` release, or any
-  existing checksums and logs.
-- Preserve the manual desktop checks for tray interaction, Keep Awake
-  presets/custom durations/expiry, settings and autostart, diagnostics,
-  update-checker outcomes, themes and platform adapters.
+### Artifacts and evidence
+
+The published Windows assets are
+`kaeru-0.3.1-windows-x64-setup.exe` (SHA-256
+`4d9c9cfe6708c490a0d991fa251ba0b176e3d008bdc44bac9c5f33a66271a628`) and
+`kaeru-0.3.1-windows-x64-portable.zip` (SHA-256
+`f15100b1fa2431a8c09bf858678afeec1cf30b890a063a78439c97d99156a182`).
+
+The complete validation record is the local file
+`dist/0.3.1/windows-final/WINDOWS-VALIDATION-REPORT.md`; the screenshots and
+logs are under `dist/0.3.1/windows-final/evidence/`. These are local
+validation artifacts: they are not tracked in the public source repository and
+are not attached to the GitHub release. The public release assets are limited
+to the three packages and `SHA256SUMS.txt`.
+
+### Reproduce
+
+```powershell
+cmake -S . -B build-win-0.3.1-validation -G Ninja -DCMAKE_BUILD_TYPE=Release `
+  -DCMAKE_PREFIX_PATH=<Qt>/6.8.3/mingw_64 `
+  -DCMAKE_CXX_COMPILER=<Qt>/Tools/mingw1310_64/bin/g++.exe `
+  -DCMAKE_MAKE_PROGRAM=<Qt>/Tools/Ninja/ninja.exe
+cmake --build build-win-0.3.1-validation
+ctest --test-dir build-win-0.3.1-validation --output-on-failure
+```
+
+Runtime checks must use a disposable `KAERU_TEST_HOME`; do not point a test
+instance at a real profile. Autostart checks additionally require scratch
+`KAERU_AUTOSTART_RUN_KEY` / `KAERU_AUTOSTART_APPROVED_KEY` values.
 
 ## Superseded pre-integration record
 

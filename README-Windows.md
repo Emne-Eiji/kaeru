@@ -5,10 +5,13 @@ revocable request that prevents automatic sleep and display blanking, with an
 honest view of what Windows actually confirmed. It is a Qt 6 Widgets tray app;
 there is no service, driver, telemetry, or synthesized input activity.
 
-Supported targets: Windows 11 x64 (primary) and Windows 10 x64 21H2 or newer
-(best effort). The Windows build requires Qt 6.5+ for system colour-scheme
-tracking (ADR-009) and is built with Qt 6.8.3 and MinGW 13.1 here. The Linux
-build keeps the project's Qt 6.2 floor.
+Kaeru 0.3.1 for Windows is validated on **Windows 11 x64**. Windows 10 x64 is
+not tested and is not claimed as supported. The Windows build requires Qt 6.5+
+for system colour-scheme tracking (ADR-009); the 0.3.1 release was built with
+Qt 6.8.3 and MinGW 13.1. The Linux build keeps the project's Qt 6.2 floor.
+
+0.3.1 is published as a pre-release; download the Windows packages from the
+[GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 
 ## Run
 
@@ -111,23 +114,33 @@ command, with `status --json` retained as the ordinary fallback for builds that
 do not implement it. `kaeru-cli.exe --version` and `status --json` must both
 report `0.3.1`.
 
-### 0.3.1 validation handoff
+### 0.3.1 validation
 
-Windows 0.3.1 has **not** been built or validated in this Linux workspace.
-Validate the exact committed 0.3.1 source tree through the remote Windows CI
-workflow, using the toolchain and checks in
-[docs/windows-validation.md](docs/windows-validation.md). The handoff covers a
-clean Release build, the full CTest suite, version reporting, packaging into
-`dist/0.3.1/windows-final/`, and live single-instance ordering checks.
+Windows 0.3.1 was built and validated on Windows 11 x64 at commit
+`37681350535398f46a936c29b2b93f366bc1b661`:
+
+- Release build: 167/167 steps, 0 errors.
+- Full CTest: 23/23 suites; focused `test_version` 11/11,
+  `test_singleinstance` 9/9 and `test_updates` 16/16.
+- Verified at runtime: CLI durations and expiry, GUI and themes, tray,
+  autostart, single-instance forwarding, notification delivery, settings
+  persistence, the portable ZIP and the full installer lifecycle.
+- Version `0.3.1` is reported by the CLI, the GUI About page, the executable
+  version resource and the installer.
+
+The public validation summary, including the checks that were not performed, is
+in [docs/windows-validation.md](docs/windows-validation.md).
 
 ### Portable deployment
 
 Run `scripts/deploy-windows.ps1` after building. It stages both executables,
 the Qt runtime and plugins, the READMEs, license, and third-party notices in
 `dist/stage`, then creates
-`dist/kaeru-<version>-windows-x64-portable.zip`. Native Windows toasts
-require a Start Menu shortcut and installer registration; the portable build
-uses tray notifications and documents that limitation.
+`dist/kaeru-<version>-windows-x64-portable.zip`. Notifications use the Windows
+tray notification mechanism in both builds; native WinRT toast integration is
+not implemented. The application can request the standard Windows notification
+sound when enabled, but audible playback was not verified during 0.3.1
+validation.
 
 ### Installer
 
@@ -151,8 +164,9 @@ An unsigned build triggers SmartScreen.
 
 ## Verification notes
 
-See [docs/windows-validation.md](docs/windows-validation.md) for the recorded
-Stage B Windows 11 build/test evidence and the known limitations.
+See [docs/windows-validation.md](docs/windows-validation.md) for the completed
+0.3.1 Windows 11 x64 record, the historical Stage B (0.3.0) evidence, and the
+known limitations.
 
 - `powercfg /requests` in an elevated prompt shows Kaeru's active power
   request and its reason string.

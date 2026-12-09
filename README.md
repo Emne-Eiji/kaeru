@@ -15,9 +15,11 @@ synthesized input activity. It uses the desktop's own inhibition mechanisms —
 documented Windows power requests on Windows — instead of changing global
 power settings.
 
-Current source release candidate: **Kaeru 0.3.1** for Windows x64 and Linux
-amd64. The latest published release remains **0.2.0-3** until the owner
-publishes 0.3.1. See [Releases](https://github.com/Emne-Eiji/kaeru/releases).
+**Kaeru 0.3.1 is the current published preview release**, available for Linux
+amd64 and Windows x64. It is distributed as a pre-release, not a stable
+release; Windows 11 x64 is the validated Windows environment. Download the
+packages from the
+[GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 
 > **Windows:** this repository contains the native Windows port (Qt 6 +
 > power requests, tray app, per-user autostart, console companion). See
@@ -65,8 +67,8 @@ and existing data are preserved, but they are not exposed in the GUI or CLI.
 
 These are unmodified crops of Kaeru running on the tested GNOME session. The
 frog artwork is Kaeru's original identity, used unchanged. No Windows
-screenshot is published in this release candidate; the Windows UI uses the
-same shared pages and the native Windows tray menu.
+screenshot is published in this preview release; the Windows UI uses the same
+shared pages and the native Windows tray menu.
 
 ## Installation
 
@@ -171,9 +173,9 @@ kaeru diagnostics --json
 
 | Item | Status |
 |---|---|
-| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.1 source builds and automated tests pass; installed-package validation is pending owner testing |
-| Debian/Ubuntu `.deb` build on that environment | Package build and metadata checks performed; installation/removal remains owner-verified |
-| Windows 11 x64 | Owner-reported daily use; Windows build and 21/21 unit tests recorded before this integration pass |
+| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.1 builds and automated tests pass; the Debian package is lintian-clean; installed-package acceptance has not been independently verified |
+| Debian/Ubuntu `.deb` build on that environment | Package built and metadata-checked; installation, removal and GUI/tray acceptance have not been independently verified |
+| Windows 11 x64 | Validated for 0.3.1: Release build, 23/23 automated suites, and GUI, CLI, tray, autostart, notification, persistence, portable-package and installer-lifecycle checks. See [Windows validation](docs/windows-validation.md) |
 | Windows 10 22H2/21H2 | Not verified |
 | Ubuntu 24.04 | Not verified |
 | Wayland | Not verified |
@@ -201,15 +203,14 @@ test boundaries.
   is the accepted toggle. Windows keeps its native left-click toggle.
 - GNOME's DBusMenu renders plain text, so the status dot carries green/red
   state color and the text itself remains the panel's normal text color.
-- This release candidate is a pre-release because Ubuntu 24.04, Wayland, and
-  real suspend/resume have not been validated.
+- 0.3.1 is a pre-release, not a stable release. Ubuntu 24.04, Wayland, and
+  real suspend/resume remain unverified.
 - Windows 10 is not verified. Windows binaries are unsigned; SmartScreen
   warnings are expected.
 - Native WinRT toast notifications are not implemented; Windows uses tray
-  notifications and the standard notification beep when sound is enabled.
-- The current published release remains 0.2.0-3 until 0.3.1 is approved and
-  published; `Check for Updates` must not claim that 0.3.1 is published
-  before that happens.
+  notifications. The application can request the standard Windows notification
+  sound when enabled, but audible playback was not verified during 0.3.1
+  validation.
 
 ## License and acknowledgements
 
@@ -234,7 +235,7 @@ welcome through issues and pull requests; repository conventions are in
 
 - [Testing and acceptance evidence](docs/testing.md)
 - [Windows validation record](docs/windows-validation.md)
-- [0.3.1 release notes (draft)](docs/release-notes-0.3.1.md)
+- [0.3.1 release notes](docs/release-notes-0.3.1.md)
 - [Legacy materials archive](docs/legacy/README.md)
 - [Technical architecture](docs/handoff/KAERU_TECHNICAL_ARCHITECTURE.md)
 - [Open issues and limitations](docs/handoff/KAERU_OPEN_ISSUES.md)
