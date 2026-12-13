@@ -41,6 +41,30 @@ The Kaeru frog illustrations in `resources/icons/frog/` are part of the Kaeru
 project and are distributed under the same GPL-3.0-or-later terms as the
 application, unless a file states otherwise.
 
+## QuaZip 1.4 (vendored, screensaver package import)
+
+Kaeru vendors QuaZip 1.4 sources under `third_party/quazip/`, statically
+linked into the application to read screensaver package archives
+(ADR-010). The vendored copy carries one documented compatibility shim
+(minimal UTF-8 `QTextCodec` fallback in `quazip_qt_compat.h` when the
+optional QtCore5Compat module is absent); see ADR-010.
+
+- Project: <https://github.com/stachenov/quazip> (tag `v1.4`)
+- License: GNU Lesser General Public License v2.1 plus a static linking
+  exception (vendored `third_party/quazip/COPYING`); the bundled MiniZip
+  portions are under the zlib license.
+- zlib (system library / MinGW toolchain component) is used for
+  decompression and is not redistributed by Kaeru.
+
+## Neon Horizon placeholder artwork
+
+The Neon Horizon screensaver currently renders with simple placeholder
+artwork generated in code (`src/screensaver/NeonPlaceholders.cpp`). These
+placeholders are original Kaeru code with no external assets. Final
+redistribution artwork must be independently created and recorded here
+with its provenance and licence before inclusion in a release; no
+recovered third-party artwork is used (see ADR-010 era screensaver spec).
+
 ## Windows SDK / system libraries
 
 Kaeru calls documented Windows APIs (`powrprof`, `wtsapi32`, `dwmapi`,

@@ -47,6 +47,9 @@ revocable request with an honest view of what the desktop actually confirmed.
 - **Compact tray menu:** live `Kaeru: ON` / `Kaeru: OFF` status with remaining
   time, duration menu, Open Kaeru, Settings, and Quit Kaeru.
 - **Four GUI pages:** Keep Awake, Settings, Diagnostics, and About.
+- **Screen Saver page:** preview and run built-in screensavers (Neon Horizon,
+  Color Shift, Black Screen), adjust per-screensaver options, and import
+  data-only screensaver packages. Screensavers never change Keep Awake state.
 - **Themes:** System, Light, and Dark, applied immediately and remembered.
 - **Update check:** the About page compares the installed version with the
   official GitHub Releases page and links to the release; it does not install
@@ -199,6 +202,12 @@ test boundaries.
 ## Known limitations
 
 - Focus Timer, Work Log, and Reports are deferred and remain hidden.
+- Screen savers are manual-run only in this release (no idle auto-activation).
+  Neon Horizon currently renders with development placeholder artwork;
+  final original artwork pending commissioned replacements (see
+  THIRD_PARTY_NOTICES.md). Imported screensaver packages are local-file
+  imports only and are shown as unverified; a valid checksum proves
+  integrity, not trust.
 - On Linux/GNOME, tray-icon left-click opens the menu; the menu status item
   is the accepted toggle. Windows keeps its native left-click toggle.
 - GNOME's DBusMenu renders plain text, so the status dot carries green/red

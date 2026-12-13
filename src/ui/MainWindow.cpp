@@ -8,8 +8,10 @@
 
 #include "pages/AboutPage.h"
 #include "pages/OverviewPage.h"
+#include "pages/ScreensaverPage.h"
 #include "pages/SettingsPage.h"
 #include "pages/DiagnosticsPage.h"
+#include "screensaver/ScreensaverController.h"
 
 #include <QApplication>
 #include <QCloseEvent>
@@ -35,6 +37,7 @@ MainWindow::MainWindow(Application* app, QWidget* parent)
     setMinimumSize(900, 650);
     resize(1100, 760);
 
+    m_screensaverController = new ScreensaverController(m_app, this);
     installWindowAppearance();
     buildUi();
     restoreWindowGeometry();
@@ -80,6 +83,7 @@ void MainWindow::buildUi()
         return item;
     };
     addNavItem(tr("Keep Awake"));
+    addNavItem(tr("Screen Saver"));
     addNavItem(tr("Settings"));
     addNavItem(tr("Diagnostics"));
     addNavItem(tr("About"));
@@ -88,11 +92,13 @@ void MainWindow::buildUi()
     m_pages = new QStackedWidget(central);
 
     m_overview = new OverviewPage(m_app, this);
+    m_screensaver = new ScreensaverPage(m_app, m_screensaverController, this);
     m_settings = new SettingsPage(m_app, this);
     m_diagnostics = new DiagnosticsPage(m_app, this);
     m_about = new AboutPage(m_app, this);
 
     m_pages->addWidget(m_overview);
+    m_pages->addWidget(m_screensaver);
     m_pages->addWidget(m_settings);
     m_pages->addWidget(m_diagnostics);
     m_pages->addWidget(m_about);
@@ -100,8 +106,9 @@ void MainWindow::buildUi()
     connect(m_nav, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
     connect(m_nav, &QListWidget::currentRowChanged, this, [this](int row) {
         switch (row) {
-        case 1: m_settings->refresh(); break;
-        case 2: m_diagnostics->refresh(); break;
+        case 1: m_screensaver->refresh(); break;
+        case 2: m_settings->refresh(); break;
+        case 3: m_diagnostics->refresh(); break;
         default: break;
         }
     });
@@ -113,7 +120,7 @@ void MainWindow::buildUi()
     // Keyboard shortcuts (accessibility: full page reachability). The File
     // menu was removed; Settings remains reachable with Ctrl+, and Quit is
     // intentionally owned by the tray only.
-    for (int i = 1; i <= 4; ++i) {
+    for (int i = 1; i <= 5; ++i) {
         auto* sc = new QShortcut(QKeySequence(QStringLiteral("Ctrl+%1").arg(i)), this);
         connect(sc, &QShortcut::activated, this, [this, i] { m_nav->setCurrentRow(i - 1); });
     }
@@ -159,9 +166,15 @@ void MainWindow::showWindow()
     activateWindow();
 }
 
-void MainWindow::showSettings()
+void MainWindow::showScreensaver()
 {
     m_nav->setCurrentRow(1);
+    showWindow();
+}
+
+void MainWindow::showSettings()
+{
+    m_nav->setCurrentRow(2);
     showWindow();
 }
 

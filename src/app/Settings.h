@@ -78,6 +78,16 @@ public:
     bool keepAwakeNotifications() const;
     void setKeepAwakeNotifications(bool on);
 
+    // Screensaver generic per-renderer config (screensavers/<id>/<key>).
+    // Ids and keys are validated slugs; invalid input is ignored.
+    QVariant screensaverValue(const QString& rendererId, const QString& key,
+                                const QVariant& deflt = QVariant()) const;
+    void setScreensaverValue(const QString& rendererId, const QString& key,
+                             const QVariant& value);
+    void clearScreensaverConfig(const QString& rendererId);
+    QString selectedScreensaver() const;
+    void setSelectedScreensaver(const QString& rendererId);
+
     void sync();
 
 signals:

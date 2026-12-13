@@ -11,6 +11,8 @@ class QCloseEvent;
 namespace kaeru {
 
 class OverviewPage;
+class ScreensaverPage;
+class ScreensaverController;
 class SettingsPage;
 class DiagnosticsPage;
 class AboutPage;
@@ -23,6 +25,7 @@ public:
     ~MainWindow() override;
 
     void showWindow();
+    void showScreensaver();
     void showSettings();
     void startHidden();
 
@@ -44,6 +47,8 @@ private:
     TrayController* m_tray = nullptr;
 
     OverviewPage* m_overview = nullptr;
+    ScreensaverPage* m_screensaver = nullptr;
+    ScreensaverController* m_screensaverController = nullptr;
     SettingsPage* m_settings = nullptr;
     DiagnosticsPage* m_diagnostics = nullptr;
     AboutPage* m_about = nullptr;

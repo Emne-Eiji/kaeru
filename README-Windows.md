@@ -18,6 +18,10 @@ Qt 6.8.3 and MinGW 13.1. The Linux build keeps the project's Qt 6.2 floor.
 - `kaeru.exe` starts the GUI. Closing the window hides it while the tray icon
   is available.
 - `kaeru.exe --background` starts hidden, which is what autostart uses.
+- The **Screen Saver** page (also in the tray menu, above Open Kaeru) previews
+  and runs the built-in screensavers and imports data-only screensaver
+  packages. Running a screensaver never changes Keep Awake state, and on
+  system suspend it stops without auto-restarting.
 - The tray icon's left click toggles Keep Awake with the last selected
   duration (250 ms debounce). Right click opens the menu: status, turn off,
   duration choices, Open Kaeru, Settings, Quit.

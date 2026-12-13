@@ -151,6 +151,75 @@ void Settings::setQuietTo(const QString& v)
 bool Settings::keepAwakeNotifications() const { return m_settings.value(QStringLiteral("keepAwake/notifyOnExpiry"), true).toBool(); }
 void Settings::setKeepAwakeNotifications(bool on) { m_settings.setValue(QStringLiteral("keepAwake/notifyOnExpiry"), on); m_settings.sync(); emit changed(); }
 
+namespace {
+
+bool isValidScreensaverId(const QString& id)
+{
+    if (id.size() < 3 || id.size() > 70 || id.startsWith(QLatin1Char('.')))
+        return false;
+    for (const QChar c : id) {
+        if (!(c.isLower() || c.isDigit() || c == QLatin1Char('.') || c == QLatin1Char('-') ||
+              c == QLatin1Char('_')))
+            return false;
+    }
+    return true;
+}
+
+bool isValidScreensaverKey(const QString& key)
+{
+    if (key.isEmpty() || key.size() > 64)
+        return false;
+    for (const QChar c : key) {
+        if (!(c.isLetterOrNumber() || c == QLatin1Char('_')))
+            return false;
+    }
+    return true;
+}
+
+} // namespace
+
+QVariant Settings::screensaverValue(const QString& rendererId, const QString& key,
+                                    const QVariant& deflt) const
+{
+    if (!isValidScreensaverId(rendererId) || !isValidScreensaverKey(key))
+        return deflt;
+    return m_settings.value(QStringLiteral("screensavers/%1/%2").arg(rendererId, key), deflt);
+}
+
+void Settings::setScreensaverValue(const QString& rendererId, const QString& key,
+                                   const QVariant& value)
+{
+    if (!isValidScreensaverId(rendererId) || !isValidScreensaverKey(key))
+        return;
+    m_settings.setValue(QStringLiteral("screensavers/%1/%2").arg(rendererId, key), value);
+    m_settings.sync();
+    emit changed();
+}
+
+void Settings::clearScreensaverConfig(const QString& rendererId)
+{
+    if (!isValidScreensaverId(rendererId))
+        return;
+    m_settings.remove(QStringLiteral("screensavers/%1").arg(rendererId));
+    m_settings.sync();
+    emit changed();
+}
+
+QString Settings::selectedScreensaver() const
+{
+    return m_settings.value(QStringLiteral("screensavers/selected"),
+                            QStringLiteral("neon-horizon")).toString();
+}
+
+void Settings::setSelectedScreensaver(const QString& rendererId)
+{
+    if (!isValidScreensaverId(rendererId))
+        return;
+    m_settings.setValue(QStringLiteral("screensavers/selected"), rendererId);
+    m_settings.sync();
+    emit changed();
+}
+
 void Settings::sync()
 {
     m_settings.sync();

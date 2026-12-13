@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(kaeru VERSION 0.3.1 LANGUAGES CXX DESCRIPTION "Kaeru - dependable keep awake utility")
+project(kaeru VERSION 0.3.1 LANGUAGES C CXX DESCRIPTION "Kaeru - dependable keep awake utility")
 
 if(WIN32)
   enable_language(RC)
@@ -113,6 +113,56 @@ else()
   target_link_libraries(kaeru_platform PUBLIC Qt6::Core Qt6::DBus kaeru_core)
 endif()
 
+# ---- vendored QuaZip 1.4 (screensaver package ZIP reading, ADR-010) ----
+# JlCompress/quagzipfile/quazipdir are intentionally not vendored: package
+# extraction is done by PackageImporter's own validating code only.
+find_package(ZLIB QUIET)
+if(NOT ZLIB_FOUND AND WIN32)
+  # MinGW-Builds keeps zlib headers/libs in its sysroot subdirectory,
+  # which FindZLIB does not search by default.
+  get_filename_component(_kaeruMingwBin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+  find_path(KAERU_ZLIB_INCLUDE_DIR zlib.h
+    HINTS "${_kaeruMingwBin}/../x86_64-w64-mingw32/include")
+  find_library(KAERU_ZLIB_LIBRARY NAMES z libz
+    HINTS "${_kaeruMingwBin}/../x86_64-w64-mingw32/lib")
+  if(KAERU_ZLIB_INCLUDE_DIR AND KAERU_ZLIB_LIBRARY)
+    add_library(ZLIB::ZLIB UNKNOWN IMPORTED)
+    set_target_properties(ZLIB::ZLIB PROPERTIES
+      INTERFACE_INCLUDE_DIRECTORIES "${KAERU_ZLIB_INCLUDE_DIR}"
+      IMPORTED_LOCATION "${KAERU_ZLIB_LIBRARY}")
+    set(ZLIB_FOUND TRUE)
+  endif()
+endif()
+if(NOT ZLIB_FOUND)
+  message(FATAL_ERROR "zlib is required for QuaZip (ADR-010). Install zlib development files.")
+endif()
+add_library(kaeru_quazip STATIC
+  third_party/quazip/qioapi.cpp
+  third_party/quazip/quaadler32.cpp
+  third_party/quazip/quachecksum32.cpp
+  third_party/quazip/quacrc32.cpp
+  third_party/quazip/quaziodevice.cpp
+  third_party/quazip/quazip.cpp
+  third_party/quazip/quazipfile.cpp
+  third_party/quazip/quazipfileinfo.cpp
+  third_party/quazip/quazipnewinfo.cpp
+  third_party/quazip/unzip.c
+  third_party/quazip/zip.c
+)
+target_include_directories(kaeru_quazip PUBLIC third_party/quazip)
+target_compile_definitions(kaeru_quazip PUBLIC QUAZIP_STATIC)
+target_link_libraries(kaeru_quazip PUBLIC Qt6::Core ZLIB::ZLIB)
+
+# ---- screensaver library (renderers + package importer; QtGui only) ----
+add_library(kaeru_screensaver STATIC
+  src/screensaver/ColorShiftRenderer.cpp
+  src/screensaver/NeonHorizonRenderer.cpp
+  src/screensaver/NeonPlaceholders.cpp
+  src/screensaver/PackageImporter.cpp
+  src/screensaver/ScreensaverRegistry.cpp
+)
+target_link_libraries(kaeru_screensaver PUBLIC Qt6::Gui kaeru_core kaeru_quazip)
+
 # ---- app library (shared by GUI + CLI) ----
 add_library(kaeru_app STATIC
   src/app/Application.cpp
@@ -141,6 +191,10 @@ add_library(kaeru_ui STATIC
   src/ui/WindowGeometry.h
   src/ui/widgets/StatusBadge.cpp
   src/ui/pages/OverviewPage.cpp
+  src/ui/pages/ScreensaverPage.cpp
+  src/ui/screensaver/ScreensaverController.cpp
+  src/ui/screensaver/ScreensaverHost.cpp
+  src/ui/screensaver/ScreensaverPreview.cpp
   src/ui/pages/FocusPage.cpp
   src/ui/pages/WorkLogPage.cpp
   src/ui/pages/ReportsPage.cpp
@@ -154,7 +208,7 @@ if(WIN32)
 else()
   target_sources(kaeru_ui PRIVATE src/platform/linux/WindowAppearance.cpp)
 endif()
-target_link_libraries(kaeru_ui PUBLIC Qt6::Widgets Qt6::Gui kaeru_app)
+target_link_libraries(kaeru_ui PUBLIC Qt6::Widgets Qt6::Gui kaeru_app kaeru_screensaver)
 
 # ---- main executable ----
 # Embedded UI icons use the supplied PNG raster variants: the original SVGs
@@ -224,7 +278,7 @@ if(WIN32)
     file(COPY "${KAERU_QOFFSCREEN_PLUGIN}" DESTINATION "${CMAKE_BINARY_DIR}/platforms")
   endif()
 endif()
-set(KAERU_TESTS clocks registry coordinator timerengine focus worklog storage csv cliparser notify workmanager reports traystate manualawake icons awakeduration settings updates theme windowgeometry version singleinstance)
+set(KAERU_TESTS clocks registry coordinator timerengine focus worklog storage csv cliparser notify workmanager reports traystate manualawake icons awakeduration settings updates theme windowgeometry version singleinstance screensaver neon package screensaverhost)
 if(WIN32)
   list(APPEND KAERU_TESTS autostart)
 endif()
@@ -242,6 +296,10 @@ foreach(t IN ITEMS ${KAERU_TESTS})
   elseif(t STREQUAL "autostart")
     # Registry/autostart tests need the platform adapter, not the whole UI.
     target_link_libraries(test_${t} PRIVATE kaeru_platform Qt6::Test)
+  elseif(t STREQUAL "screensaver" OR t STREQUAL "neon" OR t STREQUAL "package")
+    target_link_libraries(test_${t} PRIVATE kaeru_screensaver Qt6::Test)
+  elseif(t STREQUAL "screensaverhost")
+    target_link_libraries(test_${t} PRIVATE kaeru_ui kaeru_app kaeru_screensaver Qt6::Test)
   else()
     target_link_libraries(test_${t} PRIVATE kaeru_app kaeru_ui Qt6::Test)
   endif()
