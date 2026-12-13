@@ -2,6 +2,14 @@
 
 All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; versioning: SemVer.
 
+## [Unreleased]
+
+### Added
+- Screen Saver page (between Keep Awake and Settings, with a tray action above Open Kaeru) and three built-in screensavers: Neon Horizon (autonomous pixel-art coastal drive with a 240-second day/night cycle), Color Shift (solid colours with exclusion list, hold time, transition style/duration, random or sequential order), and Black Screen.
+- Fullscreen screensaver host on every display with a shared start epoch, live bounded preview, and safe dismissal. Screensavers never acquire or release Keep Awake inhibitions; on system suspend they stop and do not auto-restart.
+- Declarative screensaver packages: data-only ZIP archives (`manifest.json`, `preview.png`, optional `resources/`) imported by the user, validated against a sealed renderer allow-list with SHA-256 integrity checks, size/path limits, and atomic install/rollback. See `docs/screensaver-packages.md`.
+- Neon Horizon currently uses original in-code placeholder artwork; final commissioned artwork with documented provenance is still pending (see `THIRD_PARTY_NOTICES.md`).
+
 ## [0.3.1] - 2026-12-08
 
 ### Release

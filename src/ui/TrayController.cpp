@@ -268,6 +268,7 @@ void TrayController::rebuildMenu()
         });
 
         m_menu->addSeparator();
+        m_menu->addAction(tr("Screen Saver"), m_window, [this] { m_window->showScreensaver(); });
         m_menu->addAction(tr("Open Kaeru"), m_window, [this] { m_window->showWindow(); });
         m_menu->addAction(tr("Settings"), m_window, [this] { m_window->showSettings(); });
         m_menu->addSeparator();
@@ -416,12 +417,14 @@ void TrayController::createFallbackWindow()
     m_fallbackStatus = new QLabel(w);
     m_fallbackToggle = new QPushButton(tr("Start Keep Awake"), w);
     auto* open = new QPushButton(tr("Open Kaeru"), w);
+    auto* screensaver = new QPushButton(tr("Screen Saver"), w);
     auto* quit = new QPushButton(tr("Quit Kaeru"), w);
 
     layout->addWidget(note);
     layout->addWidget(m_fallbackStatus);
     layout->addWidget(m_fallbackToggle);
     layout->addWidget(open);
+    layout->addWidget(screensaver);
     layout->addWidget(quit);
 
     Application* app = m_window->app();
@@ -429,6 +432,7 @@ void TrayController::createFallbackWindow()
         app->toggleKeepAwake();
     });
     connect(open, &QPushButton::clicked, m_window, [this] { m_window->showWindow(); });
+    connect(screensaver, &QPushButton::clicked, m_window, [this] { m_window->showScreensaver(); });
     connect(quit, &QPushButton::clicked, app, [app] {
         app->prepareQuit();
         qApp->quit();

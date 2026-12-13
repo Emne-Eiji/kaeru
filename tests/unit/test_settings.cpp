@@ -87,6 +87,32 @@ private slots:
         }
     }
 
+    void screensaverConfigPersists()
+    {
+        {
+            Settings s;
+            s.setScreensaverValue(QStringLiteral("color-shift"), QStringLiteral("holdSeconds"), 9.0);
+            s.setScreensaverValue(QStringLiteral("color-shift"), QStringLiteral("excludedColors"),
+                                  QStringList{ QStringLiteral("blue"), QStringLiteral("violet") });
+            s.setSelectedScreensaver(QStringLiteral("color-shift"));
+        }
+        {
+            Settings reopened;
+            QCOMPARE(reopened.screensaverValue(QStringLiteral("color-shift"),
+                                               QStringLiteral("holdSeconds")).toDouble(), 9.0);
+            QCOMPARE(reopened.screensaverValue(QStringLiteral("color-shift"),
+                                               QStringLiteral("excludedColors")).toStringList(),
+                     QStringList({ QStringLiteral("blue"), QStringLiteral("violet") }));
+            QCOMPARE(reopened.selectedScreensaver(), QStringLiteral("color-shift"));
+            // Invalid ids/keys are ignored.
+            reopened.setScreensaverValue(QStringLiteral("../evil"), QStringLiteral("x"), 1);
+            QVERIFY(!reopened.screensaverValue(QStringLiteral("../evil"), QStringLiteral("x")).isValid());
+            reopened.clearScreensaverConfig(QStringLiteral("color-shift"));
+            QVERIFY(!reopened.screensaverValue(QStringLiteral("color-shift"),
+                                               QStringLiteral("holdSeconds")).isValid());
+        }
+    }
+
 private:
     QTemporaryDir m_home;
 };
