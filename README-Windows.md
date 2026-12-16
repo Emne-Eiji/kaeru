@@ -1,18 +1,20 @@
 # Kaeru on Windows
 
 Kaeru's Windows build keeps the same model as the Linux app: a temporary,
-revocable request that prevents automatic sleep and display blanking, with an
-honest view of what Windows actually confirmed. It is a Qt 6 Widgets tray app;
+revocable request that prevents automatic sleep and display blanking, with a
+clear report of what Windows actually confirmed. It is a Qt 6 Widgets tray app;
 there is no service, driver, telemetry, or synthesized input activity.
 
-Kaeru 0.3.2 for Windows targets **Windows 11 x64** (validated for 0.3.1;
-0.3.2 Windows packages are rebuilt from the same source). Windows 10 x64 is
-not tested and is not claimed as supported. The Windows build requires Qt 6.5+
-for system colour-scheme tracking (ADR-009); the 0.3.1 release was built with
-Qt 6.8.3 and MinGW 13.1. The Linux build keeps the project's Qt 6.2 floor.
+Kaeru 0.3.2 for Windows targets **Windows 11 x64**. The 0.3.2 Release build and
+the full automated suite (27/27) passed on Windows 11 x64, and the installed
+0.3.2 app was exercised for CLI/version reporting, GUI navigation, and
+fullscreen screensaver runs on 16 December 2026. Windows 10 x64 is not tested
+and is not claimed as supported. The Windows build requires Qt 6.5+ for system
+colour-scheme tracking (ADR-009); 0.3.2 was built with Qt 6.8.3 and MinGW 13.1.
+The Linux build keeps the project's Qt 6.2 floor.
 
-0.3.2 is the first stable release; 0.3.1 remains published as a pre-release.
-Download the Windows packages from the
+0.3.2 is the first stable release; the superseded 0.3.1 pre-release remains
+available as historical material. Download the Windows packages from the
 [GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 
 ## Run
@@ -73,7 +75,7 @@ depends on the Windows sound scheme and volume.
 
 Settings > Startup writes only Kaeru's own per-user Run value. Windows can
 disable that entry in **Settings > Apps > Startup** without deleting it. Kaeru
-reads the `StartupApproved` value and reports that state honestly; the
+reads the `StartupApproved` value and reports that state; the
 **Repair startup entry** button rewrites the path and clears the Windows-level
 disable for this app. Kaeru never enables itself silently and never uses a
 service or scheduled task.
@@ -120,7 +122,24 @@ command, with `status --json` retained as the ordinary fallback for builds that
 do not implement it. `kaeru-cli.exe --version` and `status --json` must both
 report `0.3.2`.
 
-### 0.3.1 validation
+### Windows 0.3.2 validation
+
+Windows 0.3.2 was built in Release configuration with Qt 6.8.3 and MinGW 13.1.
+On 16 December 2026, `ctest --test-dir build-win-0.3.2-check --output-on-failure`
+with the Qt/MinGW runtime on `PATH` and a disposable `KAERU_TEST_HOME` passed
+all 27/27 suites (9.28 s). The installed 0.3.2 app reported version `0.3.2`
+through `kaeru-cli.exe --version` and its executable version resources; CLI
+version reporting, the Keep Awake start/stop workflow, GUI navigation, and
+fullscreen Neon Horizon and Color Shift runs were exercised on Windows 11 x64.
+Release package checksums matched the local release assets.
+
+The 0.3.2 pass was a build/test and runtime verification during documentation
+preparation; full installer/portable lifecycle testing and an upgrade-from-0.3.1
+rehearsal were not re-run in that pass. The full validation summary, including
+the checks that were not performed, is in
+[docs/windows-validation.md](docs/windows-validation.md).
+
+### Historical 0.3.1 validation (8 December 2026)
 
 Windows 0.3.1 was built and validated on Windows 11 x64 at commit
 `37681350535398f46a936c29b2b93f366bc1b661`:
@@ -134,8 +153,8 @@ Windows 0.3.1 was built and validated on Windows 11 x64 at commit
 - Version `0.3.1` is reported by the CLI, the GUI About page, the executable
   version resource and the installer.
 
-The public validation summary, including the checks that were not performed, is
-in [docs/windows-validation.md](docs/windows-validation.md).
+The public 0.3.1 validation summary, including the checks that were not
+performed, is retained in [docs/windows-validation.md](docs/windows-validation.md).
 
 ### Portable deployment
 
@@ -145,8 +164,7 @@ the Qt runtime and plugins, the READMEs, license, and third-party notices in
 `dist/kaeru-<version>-windows-x64-portable.zip`. Notifications use the Windows
 tray notification mechanism in both builds; native WinRT toast integration is
 not implemented. The application can request the standard Windows notification
-sound when enabled, but audible playback was not verified during 0.3.1
-validation.
+sound when enabled, but audible playback was not independently verified.
 
 ### Installer
 
@@ -170,9 +188,9 @@ An unsigned build triggers SmartScreen.
 
 ## Verification notes
 
-See [docs/windows-validation.md](docs/windows-validation.md) for the completed
-0.3.1 Windows 11 x64 record, the historical Stage B (0.3.0) evidence, and the
-known limitations.
+See [docs/windows-validation.md](docs/windows-validation.md) for the 0.3.2
+verification record, the historical 0.3.1 and Stage B (0.3.0) evidence, and
+the known limitations.
 
 - `powercfg /requests` in an elevated prompt shows Kaeru's active power
   request and its reason string.
@@ -183,6 +201,6 @@ known limitations.
 - Quitting Kaeru releases every request; closing the main window hides Kaeru
   while the tray remains available. Nothing is persisted in global power
   settings.
-- Kaeru for Windows exposes Keep Awake only. Focus, Work Log, and
-  Reports remain compiled but deferred, and the SQLite database is not opened
-  or modified.
+- Kaeru for Windows exposes Keep Awake, Screen Saver, Settings, Diagnostics,
+  and About. Focus, Work Log, and Reports remain compiled but are not exposed
+  in 0.3.2; the Work Log database is not opened or modified.

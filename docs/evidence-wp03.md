@@ -1,7 +1,12 @@
 # WP-03 — Tray, Single Instance, Autostart, Frog Identity and Debian Package (COMPLETE)
 
+> **Historical evidence (Kaeru 0.1.1).** Retained for traceability; not current
+> 0.3.2 release evidence. See `README.md` and `docs/testing.md`. Local
+> usernames and scratch paths below are redacted as `<user>` and `<scratch>`;
+> the local frog-source path is shown at its ignored archive location.
+
 Environment: Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11 `DISPLAY=:1`,
-`XDG_RUNTIME_DIR=/run/user/1000`, user `banana` (uid 1000). Qt 6.2.4 with
+`XDG_RUNTIME_DIR=/run/user/1000`, user `<user>` (uid 1000). Qt 6.2.4 with
 qtsvg (`libqt6svg6`), debhelper 13.6, lintian 2.114, dpkg-buildpackage.
 Binary: `kaeru 0.1.1-1` (amd64). All runs sandboxed via `KAERU_TEST_HOME`.
 
@@ -30,7 +35,7 @@ watcher and the ToolTip property was captured at each state:
   (`docs/evidence/kaeru-tray-panel-diff.png`, before/after zooms committed).
 - The dev panel renders it desaturated because the user's desktop runs the
   `desaturated-tray-icons` GNOME extension (their configuration; shape stays
-  legible — readability proof `../frog_icons/proof-16px.png`).
+  legible — readability proof `archive/frog-icons-source/proof-16px.png`).
 - All five states exercised through the real application, not mock images.
 
 ## 2. Single instance (PASS)

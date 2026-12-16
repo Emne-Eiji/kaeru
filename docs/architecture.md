@@ -1,15 +1,46 @@
 # Kaeru — Architecture
 
-**Status:** Approved design (WP-01), implementing per user authorization of 2026-11-15.
+**Status:** Approved design (WP-01, 2026-11-15); implemented in part. See the
+0.3.2 scope note and current implementation summary below.
 
-> **0.3.2 scope:** the cross-platform release implements the Keep Awake
-> subset of this design (plus Settings/Diagnostics) on Linux and Windows.
-> Focus, Work Log and Reports are deferred: their design, source and tests
-> remain, but they are not exposed in the 0.3.2 GUI/CLI and the Work Log
-> database is not opened. The Linux adapters use portal/logind; the Windows
+> **0.3.2 scope:** the cross-platform release exposes five GUI pages —
+> Keep Awake, Screen Saver, Settings, Diagnostics, and About — on Linux and
+> Windows. Focus, Work Log, and Reports are not exposed in the 0.3.2 GUI or
+> CLI; their design, source, and tests are preserved, and the Work Log
+> database is not opened. Linux adapters use xdg-desktop-portal/logind; Windows
 > adapters use native power requests and Win32 services behind the same
-> interfaces. The sections below describe the full target architecture, not
-> the 0.3.2 user surface.
+> interfaces. The architecture section below is the original WP-01 target design
+> (including six pages and the deferred modules), retained as a design record;
+> it is not a description of the 0.3.2 user surface.
+
+## Current 0.3.2 implementation
+
+The current tree keeps the layer boundaries described in section 2 and adds
+the following:
+
+- **GUI pages (`src/ui/pages/`):** `OverviewPage` (Keep Awake),
+  `ScreensaverPage`, `SettingsPage`, `DiagnosticsPage`, and `AboutPage`.
+  Focus, Work Log, and Reports pages remain compiled for preserved code but
+  are not placed in the sidebar in 0.3.2.
+- **Screensavers (`src/screensaver/`, `src/ui/screensaver/`):**
+  `ScreensaverRegistry` and built-in renderers `NeonHorizonRenderer`,
+  `ColorShiftRenderer`, and `BlackScreenRenderer`; `PackageImporter` validates
+  and installs data-only ZIP packages (vendored QuaZip 1.4, ADR-010);
+  `ScreensaverController`, `ScreensaverPreview`, and the fullscreen host run
+  previews/runs across displays with shared start epoch, input dismissal, and
+  stop-on-suspend. Screensavers never acquire or release Keep Awake
+  inhibitions.
+- **Platform adapters (`src/platform/linux/`, `src/platform/windows/`):**
+  Linux uses portal/logind inhibition, XDG autostart, D-Bus single instance and
+  `Control1` IPC, and theme watching via the desktop portal. Windows uses
+  `PowerCreateRequest`/`PowerSetRequest`, WTS session notifications, HKCU Run
+  autostart with `StartupApproved` handling, a named mutex and local named
+  pipe for single instance/CLI (`kaeru.exe` plus `kaeru-cli.exe`), tray
+  notifications, and `QStyleHints` colour scheme following (Qt 6.5+,
+  ADR-009).
+- **Deferred storage:** the SQLite Work Log schema and repositories remain in
+  `src/storage/` and tests, but 0.3.2 does not open or migrate the Work Log
+  database.
 
 ## 1. Overview
 

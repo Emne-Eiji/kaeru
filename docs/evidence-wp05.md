@@ -1,6 +1,10 @@
 # WP-05 — Work Log Evidence (storage, lifecycle, recovery, boundaries)
 
-Environment: Pop!_OS 22.04, GNOME 42, X11, user `banana`. Binary: `kaeru 0.1.1`
+> **Historical evidence (Kaeru 0.1.1).** Retained for traceability; not current
+> 0.3.2 release evidence. See `README.md` and `docs/testing.md`. Local
+> usernames and scratch paths below are redacted as `<user>` and `<scratch>`.
+
+Environment: Pop!_OS 22.04, GNOME 42, X11, user `<user>`. Binary: `kaeru 0.1.1`
 (build tree). All runs sandboxed via `KAERU_TEST_HOME`.
 
 ## 1. Unit tests — `test_workmanager` (new, 10 tests) + full suite
@@ -22,7 +26,7 @@ a temp sandbox, simulated boundaries at the API):
 
 ## 2. Native lifecycle (CLI over D-Bus) — PASS
 
-Script `/tmp/opencode/work_test.sh` (documented; not committed):
+Script `<scratch>/work_test.sh` (documented; not committed):
 
 ```
 kaeru --background (sandbox kaeru-work-test)
@@ -53,7 +57,7 @@ segments:|2|1|work|manual|2026-11-16T08:03:54Z|2026-11-16T08:03:55Z
 
 ## 3. Native crash recovery — PASS
 
-Script `/tmp/opencode/recovery_test.sh`: start recording → `kill -9` →
+Script `<scratch>/recovery_test.sh`: start recording → `kill -9` →
 restart.
 
 ```

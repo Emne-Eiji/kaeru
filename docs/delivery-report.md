@@ -2,8 +2,10 @@
 
 > **Historical document.** This report describes 0.1.1. It is superseded by
 > `docs/DELIVERY_REPORT_0.2.0.md`, which records the release scope changes,
-> issue dispositions and 0.2.0 evidence. The 0.1.1 commands below for Focus
-> and Work Log are **not available** in 0.2.0.
+> issue dispositions and 0.2.0 evidence, and by `docs/release-notes-0.3.2.md`
+> for the current release. The 0.1.1 commands below for Focus and Work Log are
+> **not available** in 0.2.0 or 0.3.2. Local scratch paths in this historical
+> report are shown as `<scratch>`.
 
 **Date:** 2026-11-16 · **Work orders executed:** WP-00 … WP-07 (autonomous
 execution authorized 2026-11-15)
@@ -127,11 +129,15 @@ All tests run with `QT_QPA_PLATFORM=offscreen` and an isolated
 6. **GUI automation** — Focus/Work Log/Reports/Settings pages are wired and
    compile; widget-level behavior is covered by the underlying logic tests;
    screenshot-driven GUI regression is a WP-07 manual pass (tray screenshot
-   captured at /tmp/opencode/tray-full.png during WP-03).
+   captured at `<scratch>/tray-full.png` during WP-03).
 
-## 7. Security / privacy posture (audit results)
+## 7. Security / privacy posture (audit results for 0.1.1)
 
-- No network code (no sockets/HTTP anywhere in `src/`).
+> Scope: 0.1.1. Release 0.3.2 adds the user-initiated About update check
+> described in `docs/privacy.md`; there is still no telemetry or background
+> network activity.
+
+- No network code (no sockets/HTTP anywhere in `src/` in the 0.1.1 tree).
 - No `system()`/`popen()`/`QProcess` process spawning.
 - No telemetry or analytics; private fields (task/tag/note text) are never
   logged or exported (CSV contains only session/project/timing data).

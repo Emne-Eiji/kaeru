@@ -1,8 +1,20 @@
 # Kaeru — Project Specification Digest
 
-**Status:** USER APPROVED — 2026-11-15 (see authoritative package)
-**Authoritative specification:** `../Kaeru_Documentation_Package_v0.1.1/MASTER_SPECIFICATION.md` (KAE-SPEC-001 v0.1.1)
-**Operating protocol:** `../Kaeru_Documentation_Package_v0.1.1/AGENT_OPERATING_PROTOCOL.md`
+> **Historical planning document (v0.1.1, 2026-11-15).** This digest describes
+> the original six-module, Linux-targeted plan approved for implementation in
+> late 2026. The current stable release is **0.3.2** (Linux amd64 and Windows
+> x64), which exposes Keep Awake, Screen Saver, Settings, Diagnostics, and
+> About; Focus Timer, Work Log, and Reports are preserved but not exposed.
+> See `README.md`, `docs/release-notes-0.3.2.md`, and
+> `docs/architecture.md` for current product documentation. The specification
+> and protocol below belong to the historical documentation package under
+> `archive/documentation-packages/Kaeru_Documentation_Package_v0.1.1/` when
+> that local ignored archive is present (see `docs/legacy/README.md`), not to
+> files required by this tree.
+
+**Status:** historically USER APPROVED — 2026-11-15 (see historical documentation package)
+**Historical specification:** `archive/documentation-packages/Kaeru_Documentation_Package_v0.1.1/MASTER_SPECIFICATION.md` (KAE-SPEC-001 v0.1.1; local ignored archive)
+**Historical operating protocol:** `archive/documentation-packages/Kaeru_Documentation_Package_v0.1.1/AGENT_OPERATING_PROTOCOL.md` (local ignored archive)
 **Execution authorization:** user instruction dated 2026-11-15 — WP-00…WP-07 autonomous execution within safety boundaries.
 
 ## Product mission (binding)

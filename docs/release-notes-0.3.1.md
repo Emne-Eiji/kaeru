@@ -1,7 +1,11 @@
 # Kaeru 0.3.1 — Cross-platform Preview
 
-**Status:** published pre-release (8 December 2026). Kaeru 0.3.1 is the
-current published preview release for Linux amd64 and Windows x64. It is not a
+> **Historical pre-release.** Published 8 December 2026 as a pre-release and
+> superseded by the stable 0.3.2 release (15 December 2026). Kept for history;
+> see [0.3.2 release notes](release-notes-0.3.2.md) for current capabilities.
+
+**Status:** published pre-release (8 December 2026); **superseded by 0.3.2**.
+Kaeru 0.3.1 was a preview release for Linux amd64 and Windows x64, not a
 stable release.
 
 Kaeru 0.3.1 is the first integrated Linux and Windows preview release. It

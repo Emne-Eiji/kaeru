@@ -1,5 +1,9 @@
 # Kaeru — Project and Development History
 
+> **Historical handoff (0.2.0 era).** Preserved for history; not current
+> 0.3.2 documentation. See `README.md` and `CHANGELOG.md` for the current
+> product and release history.
+
 > Part of the Kaeru handoff package. Read `README.md` in this directory first.
 > This document reconstructs the actual history from the repository, Git log
 > and evidence files; it does not repeat the full specification (see

@@ -1,5 +1,10 @@
 # Kaeru — Requirement Traceability Matrix (0.2.0)
 
+> **Historical baseline matrix (0.2.0, November 2026).** This table tracks the
+> 0.2.0 scope and evidence; it is not the current 0.3.2 capability list. See
+> `README.md`, `docs/release-notes-0.3.2.md`, `docs/testing.md`, and
+> `docs/architecture.md` for the current release.
+
 Status vocabulary: `implemented`, `tested` (with evidence), `partial`,
 `deferred`, `unavailable`, `not evaluated`.
 
@@ -20,7 +25,7 @@ tests pass, not that the feature is available.
 | KAE-WORK-001 | Manual work session/project/segment tracking (§6.4) | architecture.md §3.3 | WorkSessionManager + repositories (preserved) | `test_workmanager`/`test_worklog` pass; module off; database not opened in 0.2.0 | **deferred / read-only** |
 | KAE-DATA-001 | SQLite integrity, recovery, migration (§10) | ADR-004 | storage/*, RecoveryManager (preserved) | `test_storage` passes; 0.2.0 sandbox: pre-seeded DB hash unchanged across start/quit | **deferred / preserved** |
 | KAE-REPORT-001 | Reports, filters, CSV (§6.4) | architecture.md | ReportsPage, CsvExport (preserved) | `test_reports`, `test_csv` pass; not in 0.2.0 UI/CLI | **deferred** |
-| KAE-PRIV-001 | Local-first privacy, no telemetry (§2/§10) | privacy.md | no network code | audit: no sockets; privacy.md | enforced |
+| KAE-PRIV-001 | Local-first privacy, no telemetry (§2/§10) | privacy.md | 0.2.0: no network code | audit: no sockets in 0.2.0; 0.3.2 adds only the user-initiated GitHub Releases update check (see `docs/privacy.md`) | enforced |
 | KAE-PKG-001 | Maintainable .deb + lifecycle tests (§13) | testing.md §5 | debian/* | `kaeru_0.2.0-1_amd64.deb` built (328,640 B); lintian 1 informational; AppStream/desktop clean; 32/32 md5sums; extraction-run verified; **dpkg lifecycle pending root** | tested (build) / lifecycle pending |
 | KAE-TEST-001 | Honest unit/integration/packaging evidence (§14) | testing.md | tests/* | **15 Qt Test suites (15/15 pass, zero warnings)**; 0.2.0 GUI/portal/tray/package evidence in `DELIVERY_REPORT_0.2.0.md` | tested |
 | KAE-REL-001 | v1.0 release gate (§14) | testing.md §release gate | — | clean Release build, 15/15 tests, main `.deb` + optional dbgsym + SHA256SUMS; root lifecycle pending — see 0.2.0 delivery report | partial (release candidate ready) |

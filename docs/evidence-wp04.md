@@ -1,7 +1,11 @@
 # WP-04 — Focus polish + Notifications Evidence
 
+> **Historical evidence (Kaeru 0.1.1).** Retained for traceability; not current
+> 0.3.2 release evidence. See `README.md` and `docs/testing.md`. Local
+> usernames and scratch paths below are redacted as `<user>` and `<scratch>`.
+
 Environment: Pop!_OS 22.04, GNOME 42, X11 `DISPLAY=:1`,
-`XDG_RUNTIME_DIR=/run/user/1000`, user `banana`. Binary: `kaeru 0.1.1`
+`XDG_RUNTIME_DIR=/run/user/1000`, user `<user>`. Binary: `kaeru 0.1.1`
 (build tree). All runs sandboxed via `KAERU_TEST_HOME`.
 
 ## 1. Focus state machine — unit tested (existing, extended)
@@ -20,7 +24,7 @@ Environment: Pop!_OS 22.04, GNOME 42, X11 `DISPLAY=:1`,
 
 ## 2. Native notification: normal path — PASS
 
-Script `/tmp/opencode/notify_test.sh` (documented here; not committed):
+Script `<scratch>/notify_test.sh` (documented here; not committed):
 
 ```
 kaeru --background (sandbox kaeru-notify-test, quietHoursEnabled=false)
@@ -46,7 +50,7 @@ Custom mode text, not the Pomodoro break text). **PASS**
 ## 3. Native notification: quiet hours suppress — PASS (bug found & fixed)
 
 Same procedure with all-day quiet hours (`quietHoursEnabled=true,
-quietFrom=00:00, quietTo=23:59`) via `/tmp/opencode/quiet_test.sh`:
+quietFrom=00:00, quietTo=23:59`) via `<scratch>/quiet_test.sh`:
 
 ```
 Notify calls during all-day quiet hours: 0        ← expected 0

@@ -1,14 +1,18 @@
-# WP-02 — Unit and Native Integration Evidence
+# Kaeru — WP-02 — Unit and Native Integration Evidence
+
+> **Historical evidence (Kaeru 0.1.1).** Retained for traceability; not current
+> 0.3.2 release evidence. See `README.md` and `docs/testing.md`. Local
+> usernames and scratch paths below are redacted as `<user>` and `<scratch>`.
 
 Rule (testing.md §header): exact command, environment, expected, actual, pass/fail.
 Mocked/fake results are never labeled native evidence; unit tests below are
 explicitly non-native (FakeInhibitionBackend), while §2 is real desktop evidence.
 
 Environment (all §2 runs): Pop!_OS 22.04 LTS, GNOME 42, X11 `DISPLAY=:1`,
-`XDG_RUNTIME_DIR=/run/user/1000`, user `banana` (uid 1000), kernel 5.19-ish
+`XDG_RUNTIME_DIR=/run/user/1000`, user `<user>` (uid 1000), kernel 5.19-ish
 (Pop 22.04 HWE), systemd 249, xdg-desktop-portal (GNOME backend) running.
 Binary: `kaeru 0.1.1` Debug build, app id `io.github.kaeru.Kaeru`.
-Sandbox for CLI runs: `KAERU_TEST_HOME=/tmp/opencode/kaeru-int-test`
+Sandbox for CLI runs: `KAERU_TEST_HOME=<scratch>/kaeru-int-test`
 (all data isolated from the real user home; user data never touched).
 
 ## 1. Unit tests (fake clocks/backends — NOT native evidence)
@@ -35,9 +39,9 @@ Expected: 9/9 suites pass. Actual: **9/9 passed** (0.15 s total).
 Commands (background instance + CLI over D-Bus; each step's actual output recorded):
 
 ```
-KAERU_TEST_HOME=/tmp/opencode/kaeru-int-test ./build/kaeru --background &
-KAERU_TEST_HOME=/tmp/opencode/kaeru-int-test ./build/kaeru awake on --duration 10s --mode system
-KAERU_TEST_HOME=/tmp/opencode/kaeru-int-test ./build/kaeru status
+KAERU_TEST_HOME=<scratch>/kaeru-int-test ./build/kaeru --background &
+KAERU_TEST_HOME=<scratch>/kaeru-int-test ./build/kaeru awake on --duration 10s --mode system
+KAERU_TEST_HOME=<scratch>/kaeru-int-test ./build/kaeru status
 ```
 
 Actual while active:
@@ -54,7 +58,7 @@ forwarded by GNOME to logind via gnome-session, which is why the inhibitor
 owner is gnome-session-b, not kaeru directly):
 
 ```
-banana  1000 banana 4571 gnome-session-b sleep   user session inhibited   block   ← present while active
+<user>  1000 <user> 4571 gnome-session-b sleep   user session inhibited   block   ← present while active
 ```
 
 After the 10 s expiry (waited 11 s):
@@ -96,7 +100,7 @@ Harness (throwaway, in /tmp, NOT part of the project) instantiates kaeru's
 `LogindInhibitBackend` directly against the live system bus:
 
 ```
-/tmp/opencode/harness_build/logind_harness   (holds a SystemSleep binding 10 s)
+<scratch>/harness_build/logind_harness   (holds a SystemSleep binding 10 s)
 ```
 
 Actual while held:
@@ -107,7 +111,7 @@ supportedCapabilities: system-sleep=1 session-idle=0    ← logind cannot keep a
 acquire() returned binding c4aeaee9-… — holding 10s
 BINDING ACTIVATED: c4aeaee9-…
 systemd-inhibit --list:
-Kaeru  1000 banana 12509 logind_harness sleep   kaeru logind integration test   block
+Kaeru  1000 <user> 12509 logind_harness sleep   kaeru logind integration test   block
 ```
 
 After `release()`: `systemd-inhibit` no longer lists any kaeru inhibitor.
@@ -142,7 +146,7 @@ Expected: JSON status from the running background instance. Actual: matches. **P
 ### 2.6 GUI smoke (offscreen)
 
 ```
-KAERU_TEST_HOME=/tmp/opencode/kaeru-gui-smoke QT_QPA_PLATFORM=offscreen \
+KAERU_TEST_HOME=<scratch>/kaeru-gui-smoke QT_QPA_PLATFORM=offscreen \
   timeout 6 ./build/kaeru        → exit 124 (survived full 6 s; offscreen
                                     "raise()/propagateSizeHints()" notes are
                                     normal offscreen-platform messages)

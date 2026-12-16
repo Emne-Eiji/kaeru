@@ -1,5 +1,8 @@
 # Kaeru — WP-08 / WP-09 implementation handoff
 
+> **Historical handoff (0.2.0-3 era).** Preserved for history; not current
+> 0.3.2 documentation. See `README.md` and `CHANGELOG.md` for later releases.
+
 This document records the implementation at the 0.2.0-3 checkpoint. Earlier
 0.2.0/0.2.0-2 records remain authoritative for the baseline Keep Awake fix.
 
