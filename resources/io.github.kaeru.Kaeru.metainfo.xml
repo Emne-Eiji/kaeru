@@ -34,6 +34,14 @@
     <display_length compare="ge">600</display_length>
   </requires>
   <releases>
+    <release version="0.3.2" date="2026-12-15">
+      <description>
+        <p>First stable release. Adds cross-platform screensaver support:
+        Neon Horizon, Color Shift and Black Screen built-in screensavers,
+        per-screensaver customization, and secure declarative package
+        import. Screensavers never change Keep Awake state.</p>
+      </description>
+    </release>
     <release version="0.3.1" date="2026-12-06">
       <description>
         <p>First integrated cross-platform release candidate. Uses ordinary

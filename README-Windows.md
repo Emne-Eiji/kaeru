@@ -5,12 +5,14 @@ revocable request that prevents automatic sleep and display blanking, with an
 honest view of what Windows actually confirmed. It is a Qt 6 Widgets tray app;
 there is no service, driver, telemetry, or synthesized input activity.
 
-Kaeru 0.3.1 for Windows is validated on **Windows 11 x64**. Windows 10 x64 is
+Kaeru 0.3.2 for Windows targets **Windows 11 x64** (validated for 0.3.1;
+0.3.2 Windows packages are rebuilt from the same source). Windows 10 x64 is
 not tested and is not claimed as supported. The Windows build requires Qt 6.5+
 for system colour-scheme tracking (ADR-009); the 0.3.1 release was built with
 Qt 6.8.3 and MinGW 13.1. The Linux build keeps the project's Qt 6.2 floor.
 
-0.3.1 is published as a pre-release; download the Windows packages from the
+0.3.2 is the first stable release; 0.3.1 remains published as a pre-release.
+Download the Windows packages from the
 [GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 
 ## Run
@@ -105,7 +107,7 @@ ctest --test-dir build-win --output-on-failure
 
 ### Version ordering and upgrades
 
-Kaeru 0.3.1 uses ordinary semantic version ordering for the single-instance
+Kaeru 0.3.2 uses ordinary semantic version ordering for the single-instance
 lock, with no legacy-protocol handshake:
 
 - an older running version is asked to quit before the newer launch becomes
@@ -116,7 +118,7 @@ lock, with no legacy-protocol handshake:
 The Windows build reports its version through the normal `__version__` control
 command, with `status --json` retained as the ordinary fallback for builds that
 do not implement it. `kaeru-cli.exe --version` and `status --json` must both
-report `0.3.1`.
+report `0.3.2`.
 
 ### 0.3.1 validation
 
@@ -181,6 +183,6 @@ known limitations.
 - Quitting Kaeru releases every request; closing the main window hides Kaeru
   while the tray remains available. Nothing is persisted in global power
   settings.
-- Kaeru 0.3.1 for Windows exposes Keep Awake only. Focus, Work Log, and
+- Kaeru for Windows exposes Keep Awake only. Focus, Work Log, and
   Reports remain compiled but deferred, and the SQLite database is not opened
   or modified.

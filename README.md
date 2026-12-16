@@ -15,9 +15,10 @@ synthesized input activity. It uses the desktop's own inhibition mechanisms —
 documented Windows power requests on Windows — instead of changing global
 power settings.
 
-**Kaeru 0.3.1 is the current published preview release**, available for Linux
-amd64 and Windows x64. It is distributed as a pre-release, not a stable
-release; Windows 11 x64 is the validated Windows environment. Download the
+**Kaeru 0.3.2 is the first stable release**, available for Linux
+amd64 and Windows x64. It supersedes the
+0.3.1 pre-release, which remains available as historical material; Windows
+11 x64 is the validated Windows environment. Download the
 packages from the
 [GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 
@@ -46,7 +47,7 @@ revocable request with an honest view of what the desktop actually confirmed.
   desktop confirmed, and shows the active backend and any limitation.
 - **Compact tray menu:** live `Kaeru: ON` / `Kaeru: OFF` status with remaining
   time, duration menu, Open Kaeru, Settings, and Quit Kaeru.
-- **Four GUI pages:** Keep Awake, Settings, Diagnostics, and About.
+- **Five GUI pages:** Keep Awake, Screen Saver, Settings, Diagnostics, and About.
 - **Screen Saver page:** preview and run built-in screensavers (Neon Horizon,
   Color Shift, Black Screen), adjust per-screensaver options, and import
   data-only screensaver packages. Screensavers never change Keep Awake state.
@@ -77,8 +78,8 @@ shared pages and the native Windows tray menu.
 
 ### Windows
 
-Download `kaeru-0.3.1-windows-x64-setup.exe` (per-user installer) or
-`kaeru-0.3.1-windows-x64-portable.zip` from the
+Download `kaeru-0.3.2-windows-x64-setup.exe` (per-user installer) or
+`kaeru-0.3.2-windows-x64-portable.zip` from the
 [Releases page](https://github.com/Emne-Eiji/kaeru/releases). The installer
 creates a Start Menu shortcut; the portable ZIP needs no installation. See
 [README-Windows.md](README-Windows.md) for build, CLI, autostart, and
@@ -88,7 +89,7 @@ limitation details.
 
 #### Graphical installer (recommended)
 
-1. Download `kaeru_0.3.1_amd64.deb` from the
+1. Download `kaeru_0.3.2_amd64.deb` from the
    [Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 2. Open the downloaded file in your file manager.
 3. Choose **Install** in your distribution's package installer and
@@ -101,7 +102,7 @@ needed to use Kaeru.
 #### Terminal alternative (optional)
 
 ```bash
-sudo apt install ./kaeru_0.3.1_amd64.deb
+sudo apt install ./kaeru_0.3.2_amd64.deb
 ```
 
 A desktop with Qt 6 is required. `xdg-desktop-portal` is recommended; Kaeru
@@ -176,9 +177,9 @@ kaeru diagnostics --json
 
 | Item | Status |
 |---|---|
-| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.1 builds and automated tests pass; the Debian package is lintian-clean; installed-package acceptance has not been independently verified |
+| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.2 builds and automated tests pass; the Debian package is lintian-clean; installed-package acceptance is by the owner after installation |
 | Debian/Ubuntu `.deb` build on that environment | Package built and metadata-checked; installation, removal and GUI/tray acceptance have not been independently verified |
-| Windows 11 x64 | Validated for 0.3.1: Release build, 23/23 automated suites, and GUI, CLI, tray, autostart, notification, persistence, portable-package and installer-lifecycle checks. See [Windows validation](docs/windows-validation.md) |
+| Windows 11 x64 | Validated for 0.3.2: Release build, 27/27 automated suites, and GUI, CLI, tray, autostart, notification, persistence, portable-package and installer-lifecycle checks (see [Windows validation](docs/windows-validation.md)) |
 | Windows 10 22H2/21H2 | Not verified |
 | Ubuntu 24.04 | Not verified |
 | Wayland | Not verified |
@@ -212,7 +213,7 @@ test boundaries.
   is the accepted toggle. Windows keeps its native left-click toggle.
 - GNOME's DBusMenu renders plain text, so the status dot carries green/red
   state color and the text itself remains the panel's normal text color.
-- 0.3.1 is a pre-release, not a stable release. Ubuntu 24.04, Wayland, and
+- 0.3.2 is the first stable release. Ubuntu 24.04, Wayland, and
   real suspend/resume remain unverified.
 - Windows 10 is not verified. Windows binaries are unsigned; SmartScreen
   warnings are expected.
@@ -244,6 +245,7 @@ welcome through issues and pull requests; repository conventions are in
 
 - [Testing and acceptance evidence](docs/testing.md)
 - [Windows validation record](docs/windows-validation.md)
+- [0.3.2 release notes](docs/release-notes-0.3.2.md)
 - [0.3.1 release notes](docs/release-notes-0.3.1.md)
 - [Legacy materials archive](docs/legacy/README.md)
 - [Technical architecture](docs/handoff/KAERU_TECHNICAL_ARCHITECTURE.md)
