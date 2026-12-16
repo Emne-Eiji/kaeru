@@ -28,21 +28,21 @@ private slots:
         QTest::addColumn<int>("expected");
 
         QTest::newRow("older-patch")
-            << QStringLiteral("0.3.0") << QStringLiteral("0.3.1") << -1;
+            << QStringLiteral("0.3.1") << QStringLiteral("0.3.2") << -1;
         QTest::newRow("equal")
-            << QStringLiteral("0.3.1") << QStringLiteral("0.3.1") << 0;
+            << QStringLiteral("0.3.2") << QStringLiteral("0.3.2") << 0;
         QTest::newRow("newer-patch")
-            << QStringLiteral("0.3.1") << QStringLiteral("0.3.0") << 1;
+            << QStringLiteral("0.3.2") << QStringLiteral("0.3.1") << 1;
         QTest::newRow("v-prefix")
-            << QStringLiteral("v0.3.1") << QStringLiteral("0.3.1") << 0;
+            << QStringLiteral("v0.3.2") << QStringLiteral("0.3.2") << 0;
         QTest::newRow("numeric-minor")
             << QStringLiteral("0.10.0") << QStringLiteral("0.9.9") << 1;
         QTest::newRow("shorter")
             << QStringLiteral("1.0") << QStringLiteral("1.0.0") << 0;
         QTest::newRow("prerelease-suffix")
-            << QStringLiteral("0.3.1-beta") << QStringLiteral("0.3.1") << 0;
+            << QStringLiteral("0.3.2-beta") << QStringLiteral("0.3.2") << 0;
         QTest::newRow("invalid-input-is-not-newer")
-            << QStringLiteral("unknown") << QStringLiteral("0.3.1") << 0;
+            << QStringLiteral("unknown") << QStringLiteral("0.3.2") << 0;
     }
 
     void versionOrdering()

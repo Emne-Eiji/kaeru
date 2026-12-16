@@ -2,7 +2,10 @@
 
 All notable changes to Kaeru are documented here. Format: Keep a Changelog 1.1; versioning: SemVer.
 
-## [Unreleased]
+## [0.3.2] - 2026-12-15
+
+### First stable release
+- Kaeru 0.3.2 is the first stable release. The 0.3.1 pre-release remains published as historical material and is superseded by this version.
 
 ### Added
 - Screen Saver page (between Keep Awake and Settings, with a tray action above Open Kaeru) and three built-in screensavers: Neon Horizon (autonomous pixel-art coastal drive with a 240-second day/night cycle), Color Shift (solid colours with exclusion list, hold time, transition style/duration, random or sequential order), and Black Screen.
