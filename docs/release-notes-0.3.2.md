@@ -50,21 +50,27 @@ sudo apt install ./kaeru_0.3.2_amd64.deb
 Windows x64: download `kaeru-0.3.2-windows-x64-setup.exe` (per-user
 installer, no elevation) or `kaeru-0.3.2-windows-x64-portable.zip`.
 Windows binaries are unsigned; SmartScreen warnings are expected.
+See `docs/screenshots/README.md` for the provenance of the 0.3.2 demo GIFs in
+`docs/media/`.
 
 ## Validation status
 
 - Linux (Pop!_OS 22.04, Qt 6.2.4, X11): native Release build and the full
   automated suite pass; the Debian package is lintian-clean and installs
-  successfully, reporting `kaeru 0.3.2`.
+  successfully, reporting `kaeru 0.3.2`. Full package removal/reinstall
+  lifecycle and independent GUI/tray re-validation are not recorded.
 - Windows 11 x64: native Release build and the full automated suite
-  (27/27) pass; installer and portable packages were independently inspected
-  (see `docs/windows-validation.md`). The Product Owner accepted the
-  installed 0.3.2, the in-place upgrade from 0.3.1, application runtime, and
-  screensaver functionality.
+  (27/27) pass; the suite was re-run on 16 December 2026 from the local
+  Release build with an isolated test home. Installed 0.3.2 CLI/version
+  reporting, GUI navigation, and fullscreen screensaver runs were exercised
+  on Windows 11 x64 during documentation preparation, and release package
+  checksums match the local release artifacts. See
+  `docs/windows-validation.md` for the 0.3.2 verification record; the last
+  full Windows installer/portable lifecycle pass recorded there is 0.3.1.
 - Not verified: Windows 10, Ubuntu 24.04, Wayland, other desktop/tray
   hosts, real suspend/resume behaviour with a physical suspend cycle,
-  multi-monitor on this machine, and audible notification output on
-  every environment.
+  multi-monitor on this machine, full 0.3.2 Windows installer/portable
+  lifecycle re-run, and audible notification output on every environment.
 
 ## Compatibility notes
 

@@ -1,6 +1,11 @@
 # WP-00 — Environment Investigation Report
 
-**Work order:** KAE-WP-00 · **Status:** COMPLETE (AGENT-VERIFIED) · **Date:** 2026-11-15
+> **Historical environment record (2026-11-15).** This records the original
+> Linux development environment and does not describe current 0.3.2
+> compatibility or validation. See `docs/windows-validation.md`,
+> `docs/testing.md`, and `README.md` for current evidence.
+
+**Work order:** KAE-WP-00 · **Status:** COMPLETE (historical record) · **Date:** 2026-11-15
 **Read-only confirmation:** no files created/modified, no packages installed/removed/updated, no configuration or settings changed, no repository initialized during WP-00. All facts below come from executed read-only commands on the primary machine.
 
 ## 1. Machine and session facts (verified)

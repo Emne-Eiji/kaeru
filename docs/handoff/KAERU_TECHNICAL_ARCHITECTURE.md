@@ -1,5 +1,9 @@
 # Kaeru — Technical Architecture and Source Walkthrough
 
+> **Historical handoff (0.2.0 era).** Preserved for history; not current
+> 0.3.2 documentation. See `README.md`, `docs/architecture.md`, and
+> `docs/decisions/` for the current architecture and platform adapters.
+
 > Handoff package document. All paths are relative to `kaeru/` unless noted.
 > This document describes the code **as it is**, not as the docs claim. Where
 > they disagree, the disagreement is flagged (see also

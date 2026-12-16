@@ -1,8 +1,14 @@
 # Kaeru — Open Issues and Unresolved Validation (0.2.0)
 
+> **Historical handoff (0.2.0 era).** Preserved for history; not current
+> 0.3.2 documentation. See `README.md`, `docs/testing.md`, and
+> `docs/windows-validation.md` for the current release and evidence.
+
 > Updated 2026-11-16 for the 0.2.0 release. This file supersedes the 0.1.1
 > handoff status. Each item states what was changed, what was verified, and
 > what remains open. Passing automated tests are **not** user acceptance.
+> Local folder names in the do-not-touch list refer to historical archived
+> materials (`archive/` when present); local usernames are not included.
 
 ## Resolution summary
 
@@ -122,7 +128,7 @@ PNG variants rasterize correctly.
   128 and 256 px for all three expressions.
 - `Icons.cpp` builds every runtime `QIcon` from those PNGs.
 - The installed hicolor SVGs remain for desktop integration only.
-- The original `../frog_icons/` artwork was not modified.
+- The original archived `archive/frog-icons-source/` artwork was not modified.
 - `test_icons` verifies all embedded sizes exist, the three expressions are
   distinct, and the focused render retains green body and light eye pixels.
 
@@ -239,9 +245,10 @@ plus unit tests.
 
 ## Do-not-touch list
 
-- `../frog_icons/` — original artwork; must remain byte-identical.
-- `Kaeru_Documentation_Package_v0.1.1/MASTER_SPECIFICATION.md` — do not
-  rewrite the approved spec.
+- `archive/frog-icons-source/` — original artwork (local ignored archive);
+  must remain byte-identical.
+- `archive/documentation-packages/Kaeru_Documentation_Package_v0.1.1/MASTER_SPECIFICATION.md`
+  — do not rewrite the approved historical spec (local archive when present).
 - Git history — do not rewrite/reset; do not push anywhere.
 - User data (real `$XDG_*` dirs) — all testing must stay in
   `KAERU_TEST_HOME` sandboxes.

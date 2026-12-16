@@ -1,11 +1,12 @@
 # Legacy materials archive
 
 The recoverable legacy materials from the original Linux workspace are kept in
-the repository-local `archive/` directory. That directory is intentionally
-ignored by Git because it contains historical packages and generated evidence,
-not current source.
+the repository-local `archive/` directory when present. That directory is
+intentionally ignored by Git because it contains historical packages and
+generated evidence, not current source; it is not part of a clone and is not
+required to build or use Kaeru 0.3.2.
 
-Contents:
+Contents when the local archive is present:
 
 - `archive/frog-icons-source/` — original `frog_icons/` source, previews, lab
   page, and generator.
@@ -18,12 +19,12 @@ Contents:
 - `archive/screenshots/` — the original desktop screenshots from the Linux
   workspace.
 
-The published `v0.2.0-3` package remains:
+The published `v0.2.0-3` package remains a historical artifact:
 
 ```text
 348cf18c79bbaa1ae42502f32d03e4bce9738a40e887af9dcc76e41d71e47062  kaeru_0.2.0-3_amd64.deb
 ```
 
-The original Linux workspace is retained separately as a recoverable backup
-until the owner authorizes its retirement. See the Phase 2 report for the
-backup location and checksums.
+The original Linux workspace backup is external to this repository; its
+location and checksums are not tracked here. Current release information is in
+`README.md` and `docs/release-notes-0.3.2.md`.

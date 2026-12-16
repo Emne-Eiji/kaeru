@@ -1,7 +1,14 @@
 # ADR-005 — IPC and CLI: one binary, D-Bus session service, shared CommandRouter
 
-**Status:** APPROVED (implementing under user authorization of 2026-11-15)
+**Status:** Accepted (implemented; 0.3.2 scope and Windows companion noted below)
 **Date:** 2026-11-15
+
+> **Implementation note (0.3.2).** The Focus, Work Log, and CSV export methods
+> listed in the original decision remain preserved design/source but are not
+> exposed in the 0.3.2 GUI or CLI (the Work Log database is not opened). On
+> Windows the GUI is `kaeru.exe` with a console companion `kaeru-cli.exe` that
+> forwards the same commands over a same-user local named pipe; Linux keeps the
+> single `kaeru` executable with D-Bus session IPC.
 
 ## Context
 

@@ -5,8 +5,12 @@ actual, pass/fail/not-run, evidence path, limitations. Mocked success is
 never labeled as native validation. Passing tests are not user acceptance.
 
 This document began as the **0.2.0** (Keep Awake release) evidence record;
-sections 9–12 add the later cross-platform and **0.3.1** evidence. Focus and
-Work Log material remains for the preserved code and future re-enablement.
+sections 9–12 add the later cross-platform and **0.3.1** evidence, and section
+13 records the **0.3.2** verification pass. Local usernames, workspace paths,
+and scratch paths in the historical runs have been redacted as `<user>`,
+`<workspace>`, and `<scratch>`; those placeholders and ignored build
+directories are historical evidence locations, not files shipped in the
+repository, and are not required to build or use Kaeru.
 
 ## 1. Unit tests (Qt Test, offscreen, injected clocks — deterministic)
 
@@ -24,14 +28,14 @@ Work Log material remains for the preserved code and future re-enablement.
 | test_storage | migrations versioned/idempotent, project CRUD + guards, session round-trip, FK integrity, backup-before-migration, WAL + integrity — preserved code |
 | test_csv | quoting, formula-injection neutralization, header + open-segment rows, write/truncate + row count, filename convention — preserved code |
 | test_reports | per-project totals, focus totals, open segments never count — preserved code |
-| test_traystate | tray presentation mapping: all state combinations, precedence, honesty rules (ADR-008) |
+| test_traystate | tray presentation mapping: state combinations, precedence, and accurate status rules (ADR-008) |
 | test_cliparser | grammar, malformed values rejected, defaults, missing operands, combined startup flags, flags-vs-command rejection |
 | test_icons | all 21 embedded PNG variants exist at the right size; state icons expose raster sizes; expressions are distinct; focused artwork retains green/light pixels |
 
 Run:
 
 ```bash
-cd "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru/build"
+cd "<workspace>/Kaeru/build"
 ctest --output-on-failure -j"$(nproc)"
 ```
 
@@ -46,7 +50,7 @@ Harness used:
 ```bash
 Xephyr :99 -screen 1200x800 -no-host-grab &
 export DISPLAY=:99
-export KAERU_TEST_HOME=/tmp/opencode/kaeru-accept
+export KAERU_TEST_HOME=<scratch>/kaeru-accept
 export XDG_RUNTIME_DIR=/run/user/1000
 ./build/kaeru &
 # clicks via xdotool; screenshots via ffmpeg -f x11grab
@@ -71,7 +75,7 @@ at ≈(313,378) in the 1200×800 harness).
 | Settings → Startup | writes/removes only Kaeru's own autostart entry | pass |
 | Tray (SNI properties) | item registered, tooltip with state/remaining, 5 pixmaps | pass (properties; panel visuals not re-inspected) |
 
-Screenshots from the session are in `/tmp/opencode/` (throwaway, not
+Screenshots from the session are in `<scratch>/` (throwaway, not
 committed). The delivery report records the exact observed status values.
 
 ## 2a. Tray menu status/action correction (post-0.2.0, 2026-11-17)
@@ -141,10 +145,10 @@ for the exact labels and enabled flags.
 | `ACTIVATING…` visual | exact label while pending | production portal confirmed in <0.2 s, too fast to capture; exact mapping is unit-tested and was observed with the delayed fake backend | pass (unit/supplementary) |
 | Activation failure (`ERROR`) | exact label, never ON, off disabled | not forced against the production portal; mapping unit-tested and fake-denial pass | pass (unit/supplementary) |
 
-Screenshots: `/tmp/opencode/actual-menu-old-crop.png` (old 0.2.0-1 stale
-menu), `/tmp/opencode/actual-submenu-on-crop.png` (installed 0.2.0-2,
+Screenshots: `<scratch>/actual-menu-old-crop.png` (old 0.2.0-1 stale
+menu), `<scratch>/actual-submenu-on-crop.png` (installed 0.2.0-2,
 `Kaeru: ON` with `Turn off Kaeru` enabled),
-`/tmp/opencode/actual-submenu-off-after-expiry-crop.png` (installed
+`<scratch>/actual-submenu-off-after-expiry-crop.png` (installed
 0.2.0-2, `Kaeru: OFF` with `Turn off Kaeru` disabled). These are throwaway
 paths, not committed.
 
@@ -217,7 +221,7 @@ only to confirm no Kaeru logind inhibitor remains.
 
 - Clean Release build: zero warnings; `ctest`: 20/20 suites passing, including
   new suites for duration validation/persistence (`awakeduration`,
-  `settings`), update parsing/error honesty (`updates`), complete theme
+  `settings`), update parsing and error reporting (`updates`), complete theme
   application (`theme`), safe window restore (`windowgeometry`) and
   interactive tray state/detail (`traystate`).
 - Real GNOME session (development binary, isolated `KAERU_TEST_HOME`): the
@@ -237,27 +241,27 @@ only to confirm no Kaeru logind inhibitor remains.
   saved `custom:5400000`. After restarting Kaeru, that custom choice remained
   and an SNI `Activate` call started a fresh 1 h 30 m session.
 - Screenshot evidence (throwaway paths):
-  `/tmp/opencode/final-menu-off2-crop.png` (installed OFF),
-  `/tmp/opencode/final-menu-on-crop.png` (installed ON),
-  `/tmp/opencode/final-submenu-kbd-crop.png` (expanded submenu),
-  `/tmp/opencode/final-custom-dialog-crop.png` (custom dialog),
-  `/tmp/opencode/final-gui-overview-crop2.png` (main GUI),
-  `/tmp/opencode/theme-fix2-crop.png` and
-  `/tmp/opencode/theme-dark-dialog-crop.png` (complete dark theme).
+  `<scratch>/final-menu-off2-crop.png` (installed OFF),
+  `<scratch>/final-menu-on-crop.png` (installed ON),
+  `<scratch>/final-submenu-kbd-crop.png` (expanded submenu),
+  `<scratch>/final-custom-dialog-crop.png` (custom dialog),
+  `<scratch>/final-gui-overview-crop2.png` (main GUI),
+  `<scratch>/theme-fix2-crop.png` and
+  `<scratch>/theme-dark-dialog-crop.png` (complete dark theme).
 - Theme coverage on the refreshed installed package (binary md5
   `2e966b72…`, matching `dist/0.2.0-3/kaeru_0.2.0-3_amd64.deb` SHA-256
   `348cf18c…`): System/Light and Dark were each applied live; selecting Dark
   changed sidebar, cards, central content area, table, inputs and modal
   dialog together, and Light restored all of them. Screenshots:
-  `/tmp/opencode/theme-fix2-crop.png` (Dark),
-  `/tmp/opencode/theme-dark-dialog-crop.png` (Dark dialog),
-  `/tmp/opencode/final-light2-crop.png` (Light),
-  `/tmp/opencode/final-diagnostics-crop.png` (Dark table). Preference was
+  `<scratch>/theme-fix2-crop.png` (Dark),
+  `<scratch>/theme-dark-dialog-crop.png` (Dark dialog),
+  `<scratch>/final-light2-crop.png` (Light),
+  `<scratch>/final-diagnostics-crop.png` (Dark table). Preference was
   restored to System at the end.
 - About/update-check on the installed package:
-  `/tmp/opencode/final-about-crop.png` shows official artwork, 0.2.0,
+  `<scratch>/final-about-crop.png` shows official artwork, 0.2.0,
   license/acknowledgements, the official repository link and no Quit button;
-  `/tmp/opencode/final-update-check-crop.png` shows the honest result
+  `<scratch>/final-update-check-crop.png` shows the reported result
   “No published release is available yet. Update status is unknown.” — not a
   false “up to date” claim.
 - Limitation — GNOME left-click: `QSystemTrayIcon::Trigger` toggles correctly
@@ -281,10 +285,10 @@ CMake 3.22.1. The validation host has no sudo access.
 ### Source build and tests
 
 ```bash
-cmake -S "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru" \
-      -B /tmp/opencode/kaeru-fix-build -DCMAKE_BUILD_TYPE=Release
-cmake --build /tmp/opencode/kaeru-fix-build -j"$(nproc)"
-ctest --test-dir /tmp/opencode/kaeru-fix-build --output-on-failure -j"$(nproc)"
+cmake -S "<workspace>/Kaeru" \
+      -B <scratch>/kaeru-fix-build -DCMAKE_BUILD_TYPE=Release
+cmake --build <scratch>/kaeru-fix-build -j"$(nproc)"
+ctest --test-dir <scratch>/kaeru-fix-build --output-on-failure -j"$(nproc)"
 ```
 
 Results:
@@ -293,7 +297,7 @@ Results:
 - **0 compiler warnings**;
 - **22/22 tests passed** (the 20 existing suites plus `test_version` and
   `test_singleinstance`);
-- `/tmp/opencode/kaeru-fix-build/kaeru --version` prints
+- `<scratch>/kaeru-fix-build/kaeru --version` prints
   `kaeru 0.3.0 (app id io.github.kaeru.Kaeru)`.
 
 ### Debian package
@@ -441,10 +445,10 @@ Offscreen rendering with the real `Theme` stylesheet confirmed:
 Throwaway verification images:
 
 ```text
-/tmp/opencode/checkbox-light-before.png   (defect reproduction)
-/tmp/opencode/checkbox-dark-before.png    (defect reproduction)
-/tmp/opencode/checkbox-light-final.png
-/tmp/opencode/checkbox-dark-final.png
+<scratch>/checkbox-light-before.png   (defect reproduction)
+<scratch>/checkbox-dark-before.png    (defect reproduction)
+<scratch>/checkbox-light-final.png
+<scratch>/checkbox-dark-final.png
 ```
 
 `test_theme` now asserts that the explicit checkbox indicator rules and both
@@ -478,3 +482,36 @@ Focused coverage:
   newer-version protection, unknown versions, and a failed takeover attempt.
 - `test_updates` keeps the update-check comparison and outcome coverage, now
   backed by the shared comparator.
+
+## 13. 0.3.2 verification (16 December 2026)
+
+Linux 0.3.2 package validation and the release summary are recorded in
+`docs/release-notes-0.3.2.md`. The following Windows 0.3.2 checks were
+performed on Windows 11 x64 during documentation preparation from the 0.3.2
+source tree at `53a6e9bee47acdd1867e14223d2e41e8c471858d` (`v0.3.2`):
+
+- **Automated tests:** `ctest --test-dir build-win-0.3.2-check --output-on-failure`
+  with the Qt 6.8.3/MinGW 13.1 runtime on `PATH` and a disposable
+  `KAERU_TEST_HOME`: **27/27 suites passed** in 9.28 s. A first invocation
+  without the Qt runtime on `PATH` failed to start the test binaries
+  (`0xc0000135`); after correcting `PATH`, all suites passed. No test touched
+  the user's real profile.
+- **Installed application version:** `%LOCALAPPDATA%\Programs\Kaeru\kaeru-cli.exe --version`
+  printed `kaeru 0.3.2 (app id io.github.kaeru.Kaeru)`; the installed
+  `kaeru.exe` `ProductVersion` and `FileVersion` resources are `0.3.2`.
+- **Runtime and UI:** Keep Awake 30-minute activation and turn-off; sidebar
+  navigation among Keep Awake, Screen Saver, and About; Screen Saver
+  selection and customization; fullscreen Neon Horizon and Color Shift runs
+  on a single 3840×2160 display; Escape dismissal. See
+  `docs/media/` GIFs and `docs/screenshots/README.md` for provenance.
+- **Privacy boundary for captures:** UI recordings were cropped to the Kaeru
+  client area; fullscreen recordings cover the full display while the
+  frameless saver runs. Settings and Diagnostics were not recorded for
+  publication because they can show local paths; no local username, desktop,
+  or taskbar content is published.
+- **Release assets:** local 0.3.2 Windows installer/portable ZIP and Linux
+  `.deb` SHA-256 values matched the recorded `SHA256SUMS` values.
+- **Not verified in this pass:** full 0.3.2 Windows installer/portable
+  lifecycle or 0.3.1-to-0.3.2 upgrade rehearsal, Windows 10, Ubuntu 24.04,
+  Wayland, real suspend/resume, multi-monitor, and audible notification
+  playback. See `docs/windows-validation.md` for details.

@@ -1,10 +1,13 @@
 # Kaeru 0.3.0 — Cross-platform preview
 
-> **Historical draft.** This describes the 0.3.0 builds. It is superseded by
-> [0.3.1 release notes](release-notes-0.3.1.md); keep it for history only.
+> **Historical draft.** This describes the 0.3.0 builds and is not a published
+> release. It is superseded by [0.3.1 release notes](release-notes-0.3.1.md)
+> and then by [0.3.2 release notes](release-notes-0.3.2.md); keep it for
+> history only.
 
-**Status:** release candidate; not published. The latest published release is
-`v0.2.0-3`.
+**Status:** historical release candidate; not published. At the time of this
+draft the latest published release was `v0.2.0-3`; the current stable release
+is `v0.3.2`.
 
 Kaeru 0.3.0 is the first unified Linux and Windows release. Both platforms use
 the same application version and shared Keep Awake core, with native platform

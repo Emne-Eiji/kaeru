@@ -4,252 +4,194 @@
 
 # Kaeru
 
-**Kaeru** (蛙 — "frog") is a lightweight Qt 6 desktop utility for timed
-keep-awake sessions. It asks the desktop to prevent automatic system sleep and
-screen blanking for a chosen duration, then releases the request when the time
-is up or when you turn it off.
+**Kaeru** (蛙 — "frog") is a small desktop utility for keeping your computer awake on request. It asks your desktop to prevent automatic sleep and screen blanking for a chosen duration, or until you turn it off, and then releases the request. It is a native Qt 6 Widgets app for Linux and Windows, with a tray icon, a compact command-line interface, and built-in screensavers.
 
-Kaeru is GUI-first and local-first: no account, cloud service, telemetry, or
-synthesized input activity. It uses the desktop's own inhibition mechanisms —
-`xdg-desktop-portal` Inhibit with a `systemd-logind` fallback on Linux, and
-documented Windows power requests on Windows — instead of changing global
-power settings.
+Kaeru is local-first: there is no account, cloud service, telemetry, or simulated keyboard/mouse activity. It uses the desktop's own inhibition mechanisms — `xdg-desktop-portal` with a `systemd-logind` fallback on Linux, and documented Windows power requests on Windows — instead of changing global power settings.
 
-**Kaeru 0.3.2 is the first stable release**, available for Linux
-amd64 and Windows x64. It supersedes the
-0.3.1 pre-release, which remains available as historical material; Windows
-11 x64 is the validated Windows environment. Download the
-packages from the
-[GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases).
+**Kaeru 0.3.2 is the current stable release** for Linux amd64 and Windows x64. Download the packages from the [GitHub Releases page](https://github.com/Emne-Eiji/kaeru/releases). The 0.3.1 pre-release is superseded and kept as historical material.
 
-> **Windows:** this repository contains the native Windows port (Qt 6 +
-> power requests, tray app, per-user autostart, console companion). See
-> [README-Windows.md](README-Windows.md) for build and usage details.
+## Quick tour
 
-## Why Kaeru?
+These recordings are real captures of the installed Kaeru 0.3.2 app, not mockups. See [docs/screenshots/README.md](docs/screenshots/README.md) for capture and provenance details.
 
-Laptops and desktops often suspend or blank the screen while a download,
-build, or long-running task still needs the machine awake. Changing global
-power settings is persistent and easy to forget. Kaeru provides a temporary,
-revocable request with an honest view of what the desktop actually confirmed.
+**Keep Awake** — start a 30-minute session and turn it off again:
 
-## What it does
+![Keep Awake workflow: off, 30 minutes active, turn off](docs/media/keep-awake-workflow.gif)
 
-- **Timed Keep Awake:** 15 minutes, 30 minutes, 1 hour, 2 hours,
-  Indefinitely, or a custom finite duration.
-- **Custom durations:** whole hours and minutes, from 1 minute to 7 days.
-  The same validated selector is used in the GUI and the tray.
-- **One active session:** choosing a new duration replaces the current
-  request instead of stacking timers.
-- **Remembers your last duration:** the last choice survives turning Keep
-  Awake off, restarting the app, and rebooting.
-- **Honest status:** Kaeru distinguishes a requested session from one the
-  desktop confirmed, and shows the active backend and any limitation.
-- **Compact tray menu:** live `Kaeru: ON` / `Kaeru: OFF` status with remaining
-  time, duration menu, Open Kaeru, Settings, and Quit Kaeru.
-- **Five GUI pages:** Keep Awake, Screen Saver, Settings, Diagnostics, and About.
-- **Screen Saver page:** preview and run built-in screensavers (Neon Horizon,
-  Color Shift, Black Screen), adjust per-screensaver options, and import
-  data-only screensaver packages. Screensavers never change Keep Awake state.
-- **Themes:** System, Light, and Dark, applied immediately and remembered.
-- **Update check:** the About page compares the installed version with the
-  official GitHub Releases page and links to the release; it does not install
-  packages automatically.
+**Screen Saver** — choose a built-in screensaver and adjust its options:
 
-Focus Timer, Work Log, and Reports are deferred in this release. Their source
-and existing data are preserved, but they are not exposed in the GUI or CLI.
+![Screen Saver management page with built-in screensavers and customization](docs/media/screensaver-management.gif)
 
-## Screenshots
+**Navigation** — move between Keep Awake, Screen Saver, and About:
 
-| Keep Awake page | Tray status menu |
-|---|---|
-| ![Kaeru Keep Awake page](docs/screenshots/main-window.png) | ![Kaeru tray menu showing ON state](docs/screenshots/tray-menu.png) |
+![Navigation between Keep Awake, Screen Saver, and About](docs/media/application-navigation.gif)
 
-| Duration menu | About page |
-|---|---|
-| ![Kaeru tray duration menu](docs/screenshots/tray-durations.png) | ![Kaeru About page](docs/screenshots/about.png) |
+**Neon Horizon** — fullscreen screensaver run:
 
-These are unmodified crops of Kaeru running on the tested GNOME session. The
-frog artwork is Kaeru's original identity, used unchanged. No Windows
-screenshot is published in this preview release; the Windows UI uses the same
-shared pages and the native Windows tray menu.
+![Neon Horizon fullscreen screensaver running](docs/media/neon-horizon.gif)
+
+**Color Shift** — fullscreen screensaver run:
+
+![Color Shift fullscreen screensaver transitioning between solid colors](docs/media/color-shift.gif)
+
+## What Kaeru does
+
+### Keep Awake
+
+- **Durations:** 15 minutes, 30 minutes, 1 hour, 2 hours, Indefinitely, or a custom finite duration from 1 minute to 7 days (whole hours and minutes). The same validated selector is used in the main window and the tray.
+- **One replaceable session:** choosing a duration while Keep Awake is active replaces the current request instead of stacking timers. **Turn off Keep Awake** releases the request immediately.
+- **Remembers your choice:** the last selected duration is reused when toggling Keep Awake from the tray, and persists across restarts.
+- **Clear status:** Kaeru distinguishes a requested session from a confirmed inhibition and reports the active backend and any platform limitation in Diagnostics.
+- **Command line:** ordinary use does not need a terminal, but the GUI and CLI share the same commands and state. Examples:
+
+  ```bash
+  # Linux
+  kaeru status --json
+  kaeru awake on --duration 30m
+  kaeru awake indefinite
+  kaeru awake off
+  kaeru diagnostics --json
+  ```
+
+  On Windows use the console companion `kaeru-cli.exe`; `kaeru.exe` is a GUI-subsystem binary:
+
+  ```powershell
+  kaeru-cli.exe status --json
+  kaeru-cli.exe awake on --duration 30m --mode both
+  kaeru-cli.exe awake indefinite
+  kaeru-cli.exe awake off
+  kaeru-cli.exe diagnostics --json
+  ```
+
+### Screensavers
+
+The **Screen Saver** page sits between **Keep Awake** and **Settings** and is also available from the tray menu. Three built-in screensavers are included:
+
+- **Neon Horizon** — an autonomous pixel-art drive along a coastal road, with a deterministic 240-second day/night cycle, headlights that illuminate the road at night, and a curve-following camera. It currently uses original in-code placeholder artwork; final commissioned artwork is still pending.
+- **Color Shift** — cycles through solid colours from a fixed 12-colour catalogue. You can exclude colours from a list (at least one colour always remains enabled), set the hold time from 1 to 60 seconds, choose a transition style (crossfade, fade-through-black, or cut) and duration from 0 to 5 seconds, and use random or sequential order.
+- **Black Screen** — a pure black screen with no settings or timer.
+
+How screensavers behave:
+
+- Select a screensaver to see its description and a live preview; the preview only runs while the page is visible.
+- Choose **Run** to launch it fullscreen on every display with a shared start time. Any keyboard or mouse input dismisses it after a short grace period.
+- Screensavers stop when the system suspends and do not restart automatically.
+- Running a screensaver never acquires or releases Keep Awake inhibitions. Screensavers are started manually in 0.3.2; there is no idle auto-activation.
+
+**Screensaver packages** are data-only ZIP files (a `manifest.json`, a `preview.png`, and optional `resources/`) imported with **Import…**. A package can only configure one of the built-in renderers; it cannot supply executable code, scripts, or libraries. Import checks the archive layout, size and path limits, the renderer allow-list, configuration ranges, and SHA-256 checksums, then installs atomically. Imported packages are shown as **unverified** — a matching checksum proves file integrity, not trust. Kaeru never downloads packages automatically. **Remove** deletes an imported package's files and saved settings. See [docs/screensaver-packages.md](docs/screensaver-packages.md) for the format.
+
+### Tray menu
+
+The tray menu is compact and reflects live Keep Awake state:
+
+- A status item shows `Kaeru: ON` or `Kaeru: OFF` with a detail line (remaining time, `Indefinite`, or `Inactive`). The status item toggles Keep Awake using the last selected duration.
+- A duration submenu offers 15 minutes, 30 minutes, 1 hour, 2 hours, Indefinitely, and `Custom…`.
+- Actions are **Screen Saver**, **Open Kaeru**, **Settings**, and **Quit Kaeru**.
+
+Platform behaviour follows each desktop:
+
+- **Linux/GNOME:** left-clicking the tray icon opens the menu, so the `Kaeru: ON/OFF` status row is the toggle. The duration submenu is titled `Kaeru`, and there is no separate off action. GNOME's DBusMenu draws plain text, so the status dot carries the green/red state colour while the text stays in the panel's normal colour.
+- **Windows:** left-clicking the tray icon toggles Keep Awake (with a 250 ms debounce); right-clicking opens the menu, which also has **Turn Keep Awake off**. On Windows 11 a new icon may appear in the taskbar overflow; Kaeru shows a one-time hint, and you can drag the frog onto the visible taskbar.
+
+### Navigation, settings, and diagnostics
+
+The main window has five pages in the sidebar: **Keep Awake**, **Screen Saver**, **Settings**, **Diagnostics**, and **About**. Use `Ctrl+1` through `Ctrl+5` to switch pages or `Ctrl+,` to open Settings. Closing the window hides Kaeru to the tray while the tray icon is available.
+
+- **Settings → Startup:** opt-in **Start Kaeru after login** and **Start Keep Awake when Kaeru starts**. On Windows, Kaeru also reports when its own startup entry is stale or disabled in Windows Settings and offers **Repair startup entry**; it never enables itself silently.
+- **Settings → Notifications:** enable desktop notifications, play a sound with notifications (the standard Windows notification beep on Windows), and notify when a timed Keep Awake session ends.
+- **Settings → Appearance:** **System**, **Light**, and **Dark** themes, applied immediately and remembered. System follows the desktop colour scheme.
+- **Settings → Data:** shows the configuration and data folders. **Delete all Kaeru data…** asks for confirmation twice, releases active requests, deletes only Kaeru's own configuration, data, and cache directories, and asks you to restart Kaeru to start fresh.
+- **Diagnostics:** shows which inhibition capabilities are available, the active backends and bindings, and the configuration/data/cache locations. On Windows, display-only mode is mapped to system + display because Windows power requests cannot guarantee a display-only hold through the system sleep timeout; Modern Standby may also end a request on battery. Diagnostics reports these limits instead of hiding them.
+- **About:** shows the app version, license, repository link, acknowledgements, and **Check for Updates**. The update check queries the official GitHub Releases API, ignores drafts and pre-releases, and only reports whether a newer published stable release exists and links to it. It never downloads or installs packages, and it does not claim an update status after a failed or unavailable check.
 
 ## Installation
 
 ### Windows
 
-Download `kaeru-0.3.2-windows-x64-setup.exe` (per-user installer) or
-`kaeru-0.3.2-windows-x64-portable.zip` from the
-[Releases page](https://github.com/Emne-Eiji/kaeru/releases). The installer
-creates a Start Menu shortcut; the portable ZIP needs no installation. See
-[README-Windows.md](README-Windows.md) for build, CLI, autostart, and
-limitation details.
+Download from the [Releases page](https://github.com/Emne-Eiji/kaeru/releases):
 
-### Linux (Debian/Ubuntu)
+- **`kaeru-0.3.2-windows-x64-setup.exe`** — per-user installer (`%LOCALAPPDATA%\Programs\Kaeru`). It needs no elevation, creates a Start Menu shortcut, and never enables autostart itself. Uninstalling preserves your settings and local data.
+- **`kaeru-0.3.2-windows-x64-portable.zip`** — extract and run; no installation is required.
 
-#### Graphical installer (recommended)
+Windows 11 x64 is the supported and tested Windows target. Windows 10 x64 is not tested and is not claimed as supported. The Windows build requires Qt 6.5 or newer for system colour-scheme tracking (build details and Qt 6.8.3/MinGW 13.1 instructions are in [README-Windows.md](README-Windows.md)). Windows binaries are unsigned, so SmartScreen warnings are expected.
 
-1. Download `kaeru_0.3.2_amd64.deb` from the
-   [Releases page](https://github.com/Emne-Eiji/kaeru/releases).
-2. Open the downloaded file in your file manager.
-3. Choose **Install** in your distribution's package installer and
-   authenticate if prompted.
-4. Launch **Kaeru** from the application menu.
+### Linux (Debian/Ubuntu amd64)
 
-The optional `kaeru-dbgsym_*.ddeb` contains debug symbols only. It is not
-needed to use Kaeru.
+Download **`kaeru_0.3.2_amd64.deb`** from the [Releases page](https://github.com/Emne-Eiji/kaeru/releases).
 
-#### Terminal alternative (optional)
+Graphical installer:
+
+1. Open the downloaded `.deb` file in your file manager.
+2. Choose **Install** in your distribution's package installer and authenticate if prompted.
+3. Launch **Kaeru** from the application menu.
+
+Or install from a terminal:
 
 ```bash
 sudo apt install ./kaeru_0.3.2_amd64.deb
 ```
 
-A desktop with Qt 6 is required. `xdg-desktop-portal` is recommended; Kaeru
-falls back to a logind `sleep:block` inhibitor for system sleep when the
-portal is unavailable, but display-awake inhibition requires the portal.
-
-## Usage
-
-### Keep Awake
-
-Open **Kaeru** from the application menu. On the **Keep Awake** page, choose
-a duration or open **Custom…** to enter hours and minutes. Selecting a
-duration starts a fresh session; selecting another one while active replaces
-it. **Turn off Keep Awake** releases the inhibition immediately.
-
-The last selected duration is reused whenever the tray status item starts a
-new session. Turning Keep Awake off does not erase that choice.
-
-After an upgrade, starting a newer Kaeru asks an older running instance to
-quit and then becomes primary. A same-version launch forwards activation to
-the running instance, and an older launch does not displace a newer primary.
-This prevents the About page or CLI from silently reporting the version of a
-stale process left over from the previous installation.
-
-### Tray
-
-The tray menu is intentionally compact:
-
-- `Kaeru: ON` / `Kaeru: OFF` plus a detail line showing remaining time,
-  `Indefinite`, or `Inactive`. The status item toggles Keep Awake.
-- A duration submenu with 15 minutes, 30 minutes, 1 hour, 2 hours,
-  Indefinitely, and `Custom…`.
-- Open Kaeru, Settings, and Quit Kaeru.
-
-Platform differences are intentional:
-
-- **Linux/GNOME:** the duration submenu is titled `Kaeru`; there is no
-  redundant “Turn Keep Awake off” action. GNOME opens the menu on a tray
-  left-click, so the accepted interaction is the menu-based status toggle.
-- **Windows:** left-clicking the tray icon toggles Keep Awake; right-click
-  opens the menu, which includes `Turn Keep Awake off`, the duration submenu,
-  Open Kaeru, Settings, and Quit Kaeru.
-
-Physical tray-icon click behavior follows the desktop environment. Do not
-expect Windows-style left-click toggling on GNOME; this is an accepted
-platform limitation, not a defect.
-
-### Settings and diagnostics
-
-**Settings** offers opt-in autostart switches, notification options, and the
-System / Light / Dark appearance selector. **Diagnostics** reports which
-inhibition capabilities are available and shows live backend bindings and
-paths without exposing private task data.
-
-**About** shows the version, license, acknowledgements, the official
-repository link, and a `Check for Updates` action. It never claims the
-installed version is current after a failed or unavailable check.
-
-### Command line (optional)
-
-Ordinary use does not require a terminal. For scripting:
-
-```bash
-kaeru status --json
-kaeru awake on --duration 30m
-kaeru awake indefinite
-kaeru awake off
-kaeru diagnostics --json
-```
+The optional `kaeru-dbgsym_*.ddeb` contains debug symbols only and is not needed to run Kaeru. A desktop with Qt 6 (6.2 or newer) is required. `xdg-desktop-portal` is recommended: it provides display-awake inhibition and is the primary sleep-inhibition backend. If the portal is unavailable, Kaeru falls back to a `systemd-logind` `sleep:block` inhibitor for system sleep, but keeping the display awake requires the portal.
 
 ## Compatibility
 
-| Item | Status |
+| Platform / capability | Status |
 |---|---|
-| Pop!_OS 22.04 (Ubuntu 22.04 base), GNOME 42, X11, Qt 6.2.4 | 0.3.2 builds and automated tests pass; the Debian package is lintian-clean; installed-package acceptance is by the owner after installation |
-| Debian/Ubuntu `.deb` build on that environment | Package built and metadata-checked; installation, removal and GUI/tray acceptance have not been independently verified |
-| Windows 11 x64 | Validated for 0.3.2: Release build, 27/27 automated suites, and GUI, CLI, tray, autostart, notification, persistence, portable-package and installer-lifecycle checks (see [Windows validation](docs/windows-validation.md)) |
-| Windows 10 22H2/21H2 | Not verified |
-| Ubuntu 24.04 | Not verified |
-| Wayland | Not verified |
-| Other desktop environments and tray hosts | Not verified |
-| Real suspend/resume | Not verified on either platform |
-| Audible notification playback | Not independently observed; Windows uses the standard notification beep |
+| Pop!_OS 22.04 LTS / Ubuntu 22.04 base, GNOME 42, X11, amd64 | 0.3.2 builds and automated tests pass; the Debian package is lintian-clean and installs successfully, reporting `kaeru 0.3.2`. Full package removal/reinstall lifecycle and independent GUI/tray validation are not recorded. |
+| Windows 11 x64 | 0.3.2 Release build and 27/27 automated test suites pass (verified 16 December 2026 with an isolated test home). The installed 0.3.2 app was exercised for CLI/version reporting, Keep Awake activation and turn-off, GUI navigation, and fullscreen screensaver runs. |
+| Windows 10 x64 | Not tested; not claimed as supported. |
+| Ubuntu 24.04 LTS amd64 | Not verified. |
+| Wayland sessions | Not verified. Validation was performed on X11. |
+| Other desktop environments / tray hosts (KDE Plasma, Debian 13, arm64) | Not evaluated. |
+| Real suspend/resume cycle | Not verified on either platform. |
+| Multi-monitor setups | Not verified. |
+| Audible notification playback | Not independently verified; Windows requests the standard notification beep when sound is enabled. |
 
-See [docs/testing.md](docs/testing.md) and
-[docs/capability-matrix.md](docs/capability-matrix.md) for the evidence and
-test boundaries.
+See [docs/windows-validation.md](docs/windows-validation.md), [docs/testing.md](docs/testing.md), and [docs/release-notes-0.3.2.md](docs/release-notes-0.3.2.md) for the evidence and its limits. Passing automated tests does not by itself claim user acceptance.
 
-## Privacy and operation
+## Privacy and security
 
-- No accounts, cloud service, analytics, or telemetry.
-- No synthesized keyboard or mouse activity.
-- No changes to global power-management settings.
-- Configuration is stored locally in Kaeru's own config directory.
-- Update checks contact the official GitHub Releases API and only report or
-  link; they never download or install packages.
+- **Local-first:** no accounts, cloud service, analytics, or telemetry.
+- **No input simulation:** Kaeru never synthesizes keyboard or mouse activity.
+- **No global power-setting changes:** it uses temporary inhibition or power requests and does not rewrite your power plan.
+- **Local storage:** settings are stored in `$XDG_CONFIG_HOME/kaeru/kaeru.conf` on Linux or `%APPDATA%\Kaeru\kaeru.ini` on Windows. Imported screensaver packages live under Kaeru's local data directory. Autostart entries are created only when you explicitly enable them.
+- **One user-initiated network action:** **Check for Updates** on the About page contacts `https://api.github.com/repos/Emne-Eiji/kaeru/releases` and reports the result; it never downloads or installs anything. Opening repository or license links opens them in your browser. Kaeru makes no other network requests at runtime.
+- **Data controls:** **Delete all Kaeru data…** asks twice, releases active requests, and removes only Kaeru's own configuration, data, and cache directories. Uninstalling the package or app preserves your data. On Windows, the installer's uninstaller removes only its own startup entry and `StartupApproved` state, not your settings.
+- **Screensaver package safety:** packages cannot execute code. Import validates structure, configuration, and checksums, and the app labels imported packages as unverified because integrity is not trust.
+- **Diagnostics and IPC:** Diagnostics reports backend/capability state and paths, not private content. Linux IPC is scoped to the user's D-Bus session; Windows uses a same-user local named pipe.
+
+See [docs/privacy.md](docs/privacy.md) for the full data and network notes.
 
 ## Known limitations
 
-- Focus Timer, Work Log, and Reports are deferred and remain hidden.
-- Screen savers are manual-run only in this release (no idle auto-activation).
-  Neon Horizon currently renders with development placeholder artwork;
-  final original artwork pending commissioned replacements (see
-  THIRD_PARTY_NOTICES.md). Imported screensaver packages are local-file
-  imports only and are shown as unverified; a valid checksum proves
-  integrity, not trust.
-- On Linux/GNOME, tray-icon left-click opens the menu; the menu status item
-  is the accepted toggle. Windows keeps its native left-click toggle.
-- GNOME's DBusMenu renders plain text, so the status dot carries green/red
-  state color and the text itself remains the panel's normal text color.
-- 0.3.2 is the first stable release. Ubuntu 24.04, Wayland, and
-  real suspend/resume remain unverified.
-- Windows 10 is not verified. Windows binaries are unsigned; SmartScreen
-  warnings are expected.
-- Native WinRT toast notifications are not implemented; Windows uses tray
-  notifications. The application can request the standard Windows notification
-  sound when enabled, but audible playback was not verified during 0.3.1
-  validation.
+- Screensavers are manual-run only in 0.3.2; there is no idle auto-activation.
+- Neon Horizon currently renders original in-code placeholder artwork. Final artwork with documented provenance is still pending.
+- Focus Timer, Work Log, and Reports are not exposed in the 0.3.2 GUI or CLI. Their source and tests are preserved, and the Work Log database is not opened or modified.
+- On Linux/GNOME, left-clicking the tray icon opens the menu and the status row is the toggle; GNOME's plain-text DBusMenu also limits per-word tray styling.
+- Windows display-only mode is implemented as system + display, and Modern Standby may end a power request while on battery. Native WinRT toast notifications are not implemented; Windows uses tray notifications and the standard notification beep when sound is enabled.
+- Windows binaries are unsigned (SmartScreen warnings are expected). Windows 10, Ubuntu 24.04, Wayland, other desktop/tray hosts, multi-monitor setups, real suspend/resume, and audible notification output remain unverified.
+- Imported screensaver packages are local-file imports only, are never downloaded automatically, and are shown as unverified.
 
 ## License and acknowledgements
 
-Kaeru is free software licensed under the **GNU GPL v3 or later**. See
-[LICENSE](LICENSE) for the full text and
-[debian/copyright](debian/copyright) for package-level notices.
+Kaeru is free software licensed under the **GNU General Public License, version 3 or later**. See [LICENSE](LICENSE) for the full text and [debian/copyright](debian/copyright) for Linux package notices.
 
-The original frog artwork is © 2026 Emne and is licensed under the same
-GPL-3.0-or-later terms as the project. It is used unchanged. Kaeru is built
-with Qt 6. Linux inhibition relies on xdg-desktop-portal and systemd-logind;
-Windows inhibition uses documented Windows power requests. Thanks to the
-GNOME, XDG, Qt, and Microsoft developer communities.
+The original frog artwork is © 2026 Emne and is used unchanged under the same GPL-3.0-or-later terms as the project. Kaeru is built with Qt 6; Linux inhibition uses xdg-desktop-portal and systemd-logind, and Windows inhibition uses documented Windows power requests. Third-party components, including vendored QuaZip 1.4 sources for screensaver package import, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Thanks to the GNOME, XDG, Qt, and Microsoft developer communities.
 
 ## Issues and contributions
 
-Please report bugs and feature requests in the
-[issue tracker](https://github.com/Emne-Eiji/kaeru/issues). Contributions are
-welcome through issues and pull requests; repository conventions are in
-[AGENTS.md](AGENTS.md). For substantial changes, please open an issue first.
+Report bugs and feature requests in the [issue tracker](https://github.com/Emne-Eiji/kaeru/issues). Contributions are welcome through issues and pull requests; for substantial changes, please open an issue first.
 
 ## Documentation
 
-- [Testing and acceptance evidence](docs/testing.md)
+- [Windows usage and build guide](README-Windows.md)
+- [Release notes for 0.3.2](docs/release-notes-0.3.2.md)
+- [Changelog](CHANGELOG.md)
+- [Screensaver package format](docs/screensaver-packages.md)
+- [Privacy and data management](docs/privacy.md)
+- [Testing and validation evidence](docs/testing.md)
 - [Windows validation record](docs/windows-validation.md)
-- [0.3.2 release notes](docs/release-notes-0.3.2.md)
-- [0.3.1 release notes](docs/release-notes-0.3.1.md)
+- [Architecture](docs/architecture.md)
+- [Screenshot and GIF provenance](docs/screenshots/README.md)
 - [Legacy materials archive](docs/legacy/README.md)
-- [Technical architecture](docs/handoff/KAERU_TECHNICAL_ARCHITECTURE.md)
-- [Open issues and limitations](docs/handoff/KAERU_OPEN_ISSUES.md)
-- [Icon assets and provenance](docs/icon-assets.md)
-- [Privacy notes](docs/privacy.md)
-- [Release downloads](https://github.com/Emne-Eiji/kaeru/releases)
+- [Releases](https://github.com/Emne-Eiji/kaeru/releases)

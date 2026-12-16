@@ -14,7 +14,7 @@
     logind fallback) and never synthesizes input activity or modifies
     global power settings.</p>
     <p>Everything is local: no accounts, no cloud service and no telemetry.
-    A diagnostics page reports honestly what works on your system.</p>
+    The Diagnostics page shows what works on your system.</p>
   </description>
   <launchable type="desktop-id">io.github.kaeru.Kaeru.desktop</launchable>
   <icon type="stock">io.github.kaeru.Kaeru</icon>

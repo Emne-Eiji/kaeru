@@ -1,6 +1,7 @@
 # ADR-001 — Canonical application identity: `io.github.kaeru.Kaeru`
 
-**Status:** APPROVED (implementing under user authorization of 2026-11-15; identity is reversible before any external publication)
+**Status:** Accepted (implemented; first stable publication in 0.3.2; the
+identity is constant `KAERU_APP_ID`)
 **Date:** 2026-11-15
 
 ## Context
@@ -26,4 +27,4 @@ Use **`io.github.kaeru.Kaeru`** everywhere:
 
 ## Impact
 
-User-visible only through launcher metadata. Renaming later is a mechanical change (constant `KAERU_APP_ID` in one header, referenced everywhere). If the user later assigns a real domain, a one-line change plus package-name update suffices before external publication.
+User-visible only through launcher metadata. Renaming later is a mechanical change (constant `KAERU_APP_ID` in one header, referenced everywhere). The `io.github.kaeru.Kaeru` identity has been used by published 0.3.x packages, the Linux desktop entry, and the Windows AUMID; changing it later would need a migration plan for user data and startup entries.

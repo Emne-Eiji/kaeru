@@ -1,5 +1,11 @@
 # Kaeru — Execution Plan and Risk Register
 
+> **Historical planning document (WP-00…WP-07, 2026-11-15).** Retained for
+> traceability of the original implementation plan. The current stable release
+> is 0.3.2 (Linux amd64 and Windows x64), including the later Screen Saver
+> subsystem and Windows adapters; see `README.md` and
+> `docs/release-notes-0.3.2.md`.
+
 **Date:** 2026-11-15 · **Authorization:** user instruction 2026-11-15 (WP-00…WP-07 autonomous)
 
 ## Execution plan

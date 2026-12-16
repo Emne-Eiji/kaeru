@@ -1,12 +1,14 @@
 # Kaeru — Next-Agent Onboarding (0.2.0 baseline)
 
-> **Historical baseline:** this onboarding describes the Linux 0.2.0
-> candidate. The current cross-platform tree is 0.3.0; start with `README.md`,
-> `docs/testing.md`, and `docs/windows-validation.md`.
+> **Historical baseline (0.2.0 era).** This onboarding describes the Linux
+> 0.2.0 candidate and is not current 0.3.2 documentation. Start with
+> `README.md`, `docs/testing.md`, and `docs/windows-validation.md` instead.
 >
-> Read this file, then `docs/handoff/README.md`, then the documents it points
-> to. The 0.2.0 release candidate is built and verified; **user acceptance and
-> root package lifecycle testing are still pending.**
+> The original onboarding read this file, then `docs/handoff/README.md`, then
+> the documents it pointed to. The 0.2.0 release candidate was built and
+> verified; **user acceptance and root package lifecycle testing were still
+> pending at that checkpoint.** Local usernames, workspace paths, and scratch
+> paths below are redacted as `<user>`, `<workspace>`, and `<scratch>`.
 
 ## 0. Honest status
 
@@ -30,12 +32,12 @@ tests as acceptance. See `docs/DELIVERY_REPORT_0.2.0.md` §8–9.
 
 | What | Path |
 |---|---|
-| Application repo (git) | `/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru` |
-| Workspace root | `/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru` |
-| Original frog artwork (read-only) | `…/Kaeru/frog_icons/` |
-| Documentation package (authoritative spec) | `…/Kaeru/Kaeru_Documentation_Package_v0.1.1/` |
-| Build dir | `…/Kaeru/kaeru/build` |
-| Release artifacts | `…/Kaeru/kaeru/dist/0.2.0/` (`dist/` is git-ignored) |
+| Application repo (git) | `<workspace>/Kaeru` |
+| Workspace root | `<workspace>/Kaeru` |
+| Original frog artwork (read-only) | `archive/frog-icons-source/` (local ignored archive) |
+| Historical documentation package | `archive/documentation-packages/Kaeru_Documentation_Package_v0.1.1/` (local ignored archive) |
+| Build dir | `<workspace>/Kaeru/build` |
+| Release artifacts | `<workspace>/Kaeru/dist/0.2.0/` (`dist/` is git-ignored) |
 | Main package | `dist/0.2.0/kaeru_0.2.0-1_amd64.deb` |
 | Optional debug symbols | `dist/0.2.0/debug-symbols/kaeru-dbgsym_0.2.0-1_amd64.ddeb` |
 
@@ -64,7 +66,7 @@ tests as acceptance. See `docs/DELIVERY_REPORT_0.2.0.md` §8–9.
 ## 4. Build / test / run
 
 ```bash
-cd "/media/banana/New Volume/Alien_Workspace/OpenCode Workspace/Kaeru"
+cd "<workspace>/Kaeru"
 
 # Configure + build (Release)
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -95,7 +97,7 @@ the CLI returns a not-available message when a running instance is present.
 ## 5. Debugging
 
 - Capture the process output: `./build/kaeru --background > kaeru.log 2>&1`.
-- `KAERU_TEST_HOME=/tmp/opencode/sandbox` isolates config/data/cache/runtime.
+- `KAERU_TEST_HOME=<scratch>/sandbox` isolates config/data/cache/runtime.
 - `KAERU_DEBUG_SETTINGS=1` prints settings decisions to stderr.
 - `KAERU_DEBUG_PORTAL=1` prints portal handle subscription and response
   lines (gated; safe to leave off).
@@ -133,7 +135,7 @@ the CLI returns a not-available message when a running instance is present.
 - `docs/handoff/KAERU_OPEN_ISSUES.md` — per-issue disposition.
 - `docs/evidence-wp02..06.md` — earlier native evidence (0.1.1 scope).
 - `dist/0.2.0/README.md`, `SHA256SUMS` — release artifacts.
-- `/tmp/opencode/` — throwaway probes/screenshots from this session (not in
+- `<scratch>/` — throwaway probes/screenshots from this session (not in
   the repo).
 
 ## 8. Change procedure and approval boundary
@@ -145,7 +147,8 @@ the CLI returns a not-available message when a running instance is present.
 - **Do not re-enable Focus or Work Log in the GUI/CLI** without an explicit
   product decision, a new design for Focus, and agreed recording semantics
   for Work Log. Their source/tests/data must stay preserved until then.
-- Do not modify `../frog_icons/` or the approved Master Specification.
+- Do not modify the archived original artwork (`archive/frog-icons-source/`)
+  or the approved historical Master Specification.
 - Do not rewrite Git history or push.
 - Do not weaken tests; add coverage for new behavior.
 - Product-owner approval is required for Keep Awake semantics changes, Focus

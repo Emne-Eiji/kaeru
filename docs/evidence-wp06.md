@@ -1,6 +1,10 @@
 # WP-06 — Reports, Filters, CSV Evidence
 
-Environment: Pop!_OS 22.04, GNOME 42, X11, user `banana`. Binary: `kaeru 0.1.1`
+> **Historical evidence (Kaeru 0.1.1).** Retained for traceability; not current
+> 0.3.2 release evidence. See `README.md` and `docs/testing.md`. Local
+> usernames and scratch paths below are redacted as `<user>` and `<scratch>`.
+
+Environment: Pop!_OS 22.04, GNOME 42, X11, user `<user>`. Binary: `kaeru 0.1.1`
 (build tree). All runs sandboxed via `KAERU_TEST_HOME`.
 
 ## 1. Unit tests — `test_reports` (new) + full suite
@@ -18,13 +22,13 @@ Environment: Pop!_OS 22.04, GNOME 42, X11, user `banana`. Binary: `kaeru 0.1.1`
 
 ## 2. Native CLI export — PASS
 
-Script `/tmp/opencode/export_test.sh`: record a work session with project
+Script `<scratch>/export_test.sh`: record a work session with project
 `R&D =evil()`, stop, then:
 
 ```
 kaeru export --format csv --from 2026-11-16 --to 2026-11-16 \
-  --output /tmp/opencode/export-test.csv
-→ Exported 1 row(s) to /tmp/opencode/export-test.csv
+  --output <scratch>/export-test.csv
+→ Exported 1 row(s) to <scratch>/export-test.csv
 ```
 
 File content:

@@ -1,7 +1,15 @@
 # ADR-007 — UI toolkit and theming: Qt Widgets + QSS, GNOME color-scheme aware
 
-**Status:** APPROVED (implementing under user authorization of 2026-11-15)
+**Status:** Accepted (implemented; 0.3.2 page set noted below)
 **Date:** 2026-11-15
+
+> **Implementation note (0.3.2).** The current sidebar has five pages: Keep
+> Awake, Screen Saver, Settings, Diagnostics, and About. The Focus, Work Log,
+> and Reports pages remain in source for the deferred modules but are not
+> exposed in 0.3.2. System/Light/Dark themes apply immediately and persist;
+> Linux follows `org.freedesktop.appearance` through xdg-desktop-portal and
+> Windows follows the system colour scheme through `QStyleHints` (Qt 6.5+,
+> ADR-009).
 
 ## Context
 

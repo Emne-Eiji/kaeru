@@ -1,9 +1,12 @@
-# Kaeru — Capability and Compatibility Matrix (Linux 0.2.0 baseline)
+# Kaeru — Capability and Compatibility Matrix (Historical Linux 0.2.0 baseline)
 
-> This matrix records the Linux 0.2.0 baseline evidence. The cross-platform
-> 0.3.0 release reuses that Linux behaviour and adds the Windows adapters
-> recorded in `docs/windows-validation.md`; Windows 10, Ubuntu 24.04,
-> Wayland, and real suspend/resume remain unverified.
+> **Historical record.** This matrix documents the Linux 0.2.0 baseline
+> (2026-11). It is **not** the current 0.3.2 capability list. Since this
+> baseline, cross-platform Windows support and the Screen Saver subsystem
+> were added; for current features see `README.md`, `README-Windows.md`,
+> `docs/release-notes-0.3.2.md`, `docs/architecture.md`, and ADR-009/ADR-010.
+> Windows 10, Ubuntu 24.04, Wayland, and real suspend/resume remain
+> unverified.
 
 **Honesty rule:** every row is labeled `implemented+tested`,
 `available (untested)`, `partial`, `unavailable`, `deferred`, or
@@ -53,10 +56,12 @@ Passing unit tests do not imply user acceptance.
 | Settings | **yes** | startup/autostart, notifications, appearance, data, quit |
 | Tray | **yes** | Keep Awake actions/status, Open, Settings, Quit |
 
-## Package scope
+## Package scope (historical 0.2.0-1)
 
 - Main package: `kaeru_0.2.0-1_amd64.deb` (328,640 B), SHA-256
   `730bb344451a34d1530aeb7d5669cfa249116813a52269830f369cce61b3c720`.
+  This is a historical baseline artifact, superseded by later releases
+  (current stable: 0.3.2; see `docs/release-notes-0.3.2.md`).
 - Runtime deps: Qt 6 Core/DBus/Gui/SQL/Widgets, `libqt6sql6-sqlite`;
   Recommends `xdg-desktop-portal`; no `libqt6svg6`.
 - No maintainer scripts, no conffiles; install/upgrade/remove do not touch

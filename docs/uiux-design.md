@@ -1,6 +1,13 @@
 # Kaeru — UI/UX Design Specification (WP-01)
 
-**Status:** Recommended design, approved for implementation under the user authorization of 2026-11-15.
+> **Historical design specification (WP-01, 2026-11-15).** This records the
+> original six-page design (Keep Awake, Focus, Work Log, Reports, Settings,
+> Diagnostics). The 0.3.2 sidebar instead has five pages: Keep Awake, Screen
+> Saver, Settings, Diagnostics, and About. Focus, Work Log, and Reports are
+> preserved in source/tests but not exposed; see `README.md` and
+> `docs/architecture.md` for the shipped interface.
+
+**Status:** Historical design, approved for implementation under the user authorization of 2026-11-15.
 
 ## 1. Product character
 

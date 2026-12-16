@@ -1,8 +1,13 @@
 # Kaeru Handoff Package — README (entry point)
 
-This directory is the primary handoff for the next coding agent taking over
-Kaeru. The **0.2.0 release candidate** focuses on dependable Keep Awake and
-simplifies the GUI. The owner's earlier reports were handled as follows:
+> **Historical handoff (0.2.0 era).** This package records the 0.2.0
+> release-candidate handoff and is preserved for history. It is not current
+> 0.3.2 documentation; start with `README.md`, `docs/testing.md`, and
+> `docs/windows-validation.md`.
+
+This directory was the primary handoff for the next coding agent taking over
+Kaeru. The **0.2.0 release candidate** focused on dependable Keep Awake and
+simplified the GUI. The owner's earlier reports were handled as follows:
 
 - Keep Awake 2h/Indefinite: **fixed** (single replaceable request; GUI and
   portal verified).
@@ -46,8 +51,8 @@ remove/reinstall cycle.
 
 ## Ground rules (restated)
 
-- Do not modify the original artwork (`../frog_icons/`) or the approved
-  Master Specification.
+- Do not modify the archived original artwork (`archive/frog-icons-source/`)
+  or the approved historical Master Specification.
 - Do not rewrite Git history; do not push to any remote.
 - Do not trust completion claims; re-verify behavior; never weaken tests.
 - Do not re-enable Focus or Work Log without an explicit product decision.

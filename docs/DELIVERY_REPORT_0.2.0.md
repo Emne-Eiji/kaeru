@@ -1,5 +1,12 @@
 # Kaeru 0.2.0 — Delivery Report
 
+> **Historical delivery report (0.2.0-1, 16 November 2026).** This report is
+> retained for traceability at its original release checkpoint. The current
+> stable release is 0.3.2 (Linux amd64 and Windows x64); see `README.md` and
+> `docs/release-notes-0.3.2.md`. Focus Timer, Work Log, and Reports remain
+> preserved but are not exposed in the 0.3.2 GUI or CLI, and the Work Log
+> database is not opened or modified.
+
 **Date:** 2026-11-16
 **Version:** 0.2.0-1 (amd64)
 **Status:** release candidate delivered; **user acceptance is not declared**
@@ -150,8 +157,10 @@ changelog.
 
 ## 7. Icon fix
 
-The original artwork in `../frog_icons/` was **not modified**. The runtime
-fix is an asset-selection change:
+The original archived artwork (`archive/frog-icons-source/` when the local
+ignored archive is present; see `docs/legacy/README.md` and
+`docs/icon-assets.md`) was **not modified**. The runtime fix is an
+asset-selection change:
 
 - The embedded Qt resource set now contains the supplied PNG variants at
   16, 24, 32, 48, 64, 128 and 256 px for `awake`, `focused` and `sleep`.

@@ -1,13 +1,13 @@
 # Windows validation record
 
-> **Historical Stage B record (0.3.0).** The Stage B sections below describe
-> the 0.3.0 builds and the same-version legacy handshake that was used to
-> distinguish two 0.3.0 binaries. That handshake was removed in 0.3.1.
-> Current single-instance behaviour uses ordinary version ordering; the
-> completed 0.3.1 validation is recorded in
-> [Windows 0.3.1 validation (8 December 2026)](#windows-031-validation-8-december-2026).
-> The Stage B artifacts and hashes remain historical evidence and are not
-> 0.3.1 release artifacts.
+> **Validation records.** The Stage B sections below describe the 0.3.0 builds
+> and the same-version legacy handshake that was used to distinguish two 0.3.0
+> binaries. That handshake was removed in 0.3.1. Current single-instance
+> behaviour uses ordinary semantic version ordering. The 0.3.1 and 0.3.2
+> records follow later in this file; see
+> [Windows 0.3.2 validation (16 December 2026)](#windows-032-validation-16-december-2026)
+> for the current stable release pass. The Stage B artifacts and hashes remain
+> historical evidence and are not 0.3.1 or 0.3.2 release artifacts.
 
 ## Stage B result — 6 December 2026
 
@@ -240,6 +240,77 @@ powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1 `
 Runtime checks must use a disposable `KAERU_TEST_HOME`; do not point a test
 instance at the real profile. The autostart tests additionally require scratch
 `KAERU_AUTOSTART_RUN_KEY` / `KAERU_AUTOSTART_APPROVED_KEY` values.
+
+## Windows 0.3.2 validation (16 December 2026)
+
+This is the verification pass recorded for the current stable release. It is a
+build/test and runtime verification pass during documentation preparation; it
+is not a re-run of the full Windows installer/portable lifecycle.
+
+### Environment
+
+| Item | Value |
+| --- | --- |
+| Operating system | Windows 11 x64 |
+| Display | 3840×2160 physical display at 200% scaling (single display) |
+| Source | `53a6e9bee47acdd1867e14223d2e41e8c471858d` (`v0.3.2`) |
+| Qt / compiler | Qt 6.8.3, `mingw_64` / MinGW GCC 13.1.0 |
+| Build type / directory | Release / local ignored `build-win-0.3.2-check` |
+| Test isolation | disposable `KAERU_TEST_HOME` for CTest |
+
+### Automated tests
+
+```powershell
+ctest --test-dir build-win-0.3.2-check --output-on-failure
+```
+
+With the Qt 6.8.3 and MinGW runtime `bin` directories on `PATH` and a
+disposable `KAERU_TEST_HOME`: **27/27 suites passed** in 9.28 s on
+16 December 2026. (A first invocation without the Qt runtime directories on
+`PATH` failed to start the test binaries with Windows error `0xc0000135`;
+after setting `PATH`, all suites passed.)
+
+### Installed application checks
+
+The per-user installation at `%LOCALAPPDATA%\Programs\Kaeru` was exercised on
+the same Windows 11 x64 machine:
+
+- **Version:** `kaeru-cli.exe --version` printed
+  `kaeru 0.3.2 (app id io.github.kaeru.Kaeru)`; `kaeru.exe` file
+  `ProductVersion` and `FileVersion` resources are `0.3.2`.
+- **GUI:** Keep Awake page started a 30-minute session and turned it off;
+  navigation across Keep Awake, Screen Saver, and About was exercised; the
+  Screen Saver page was used to select built-in screensavers and view their
+  options.
+- **Fullscreen screensavers:** Neon Horizon and Color Shift started from the
+  installed app, covered the 3840×2160 display, and were dismissed with
+  Escape. These were manual runs; idle auto-activation is not part of 0.3.2.
+- **Recordings:** real captures from this installed app were converted into
+  `docs/media/*.gif`. UI recordings were cropped to the Kaeru client area;
+  fullscreen recordings cover the display. Settings and Diagnostics were not
+  recorded for publication because they can show local paths. No local
+  username, desktop, or taskbar content is published.
+
+### Release assets
+
+The local ignored release artifacts were present and their SHA-256 values
+matched the recorded sums:
+
+```text
+659d90c4e444d205bad758d47985f498dfed8352994560ee9a2537fcb2764b22  kaeru-0.3.2-windows-x64-setup.exe
+19f7226c1df7659bce6dac3b2d048e9fbbded82e064677f69a54ac40d3bb2a57  kaeru-0.3.2-windows-x64-portable.zip
+```
+
+### Not verified in this 0.3.2 pass
+
+| Area | Status | Detail |
+| --- | --- | --- |
+| Full 0.3.2 installer/portable lifecycle and 0.3.1-to-0.3.2 upgrade | NOT RE-RUN | The last full lifecycle record is the 0.3.1 validation above. |
+| Windows 10 x64 | NOT TESTED | No Windows 10 machine available. |
+| Real suspend/resume / Modern Standby | NOT TESTED | No controlled suspend session; platform limits are reported in Diagnostics. |
+| Multi-monitor setups | NOT TESTED | Captures and checks used one 3840×2160 display. |
+| Audible notification playback | NOT TESTED | Windows requests the standard notification beep when sound is enabled; playback was not independently observed. |
+| Signed binaries and installer | NOT TESTED | No signing certificate; Windows packages remain unsigned. |
 
 ## Windows 0.3.1 validation (8 December 2026)
 
