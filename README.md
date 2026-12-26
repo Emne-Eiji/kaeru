@@ -140,7 +140,7 @@ The optional `kaeru-dbgsym_*.ddeb` contains debug symbols only and is not needed
 | Pop!_OS 22.04 LTS / Ubuntu 22.04 base, GNOME 42, X11, amd64 | 0.3.2 builds and automated tests pass; the Debian package is lintian-clean and installs successfully, reporting `kaeru 0.3.2`. Full package removal/reinstall lifecycle and independent GUI/tray validation are not recorded. |
 | Windows 11 x64 | 0.3.2 Release build and 27/27 automated test suites pass (verified 16 December 2026 with an isolated test home). The installed 0.3.2 app was exercised for CLI/version reporting, Keep Awake activation and turn-off, GUI navigation, and fullscreen screensaver runs. |
 | Windows 10 x64 | Not tested; not claimed as supported. |
-| Ubuntu 24.04 LTS amd64 | Not verified. |
+| Ubuntu 26.04 LTS amd64 | .3.2 builds and automated tests pass; the Debian package is lintian-clean and installs successfully, reporting `kaeru 0.3.2`. |
 | Wayland sessions | Not verified. Validation was performed on X11. |
 | Other desktop environments / tray hosts (KDE Plasma, Debian 13, arm64) | Not evaluated. |
 | Real suspend/resume cycle | Not verified on either platform. |
